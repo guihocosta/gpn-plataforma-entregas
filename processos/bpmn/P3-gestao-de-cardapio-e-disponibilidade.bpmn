@@ -1,0 +1,446 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_P3" targetNamespace="http://bpmn.io/schema/bpmn" exporter="bpmn-js (https://demo.bpmn.io)" exporterVersion="18.33.1">
+  <bpmn:collaboration id="Collaboration_P3">
+    <bpmn:participant id="P3_Pool_Restaurante" name="Restaurante" processRef="P3_Process_Restaurante" />
+    <bpmn:participant id="P3_Pool_Plataforma" name="Plataforma" processRef="P3_Process_Plataforma" />
+    <bpmn:messageFlow id="P3_Msg_AlteracaoCardapio" name="Alteração do cardápio" sourceRef="P3_Task_EnviarAlteracaoCardapio" targetRef="P3_Start_AlteracaoRecebida" />
+    <bpmn:messageFlow id="P3_Msg_ResultadoAplicada" name="Resultado da alteração" sourceRef="P3_Task_ConfirmarAlteracaoRestaurante" targetRef="P3_Task_ReceberResultadoAlteracao" />
+    <bpmn:messageFlow id="P3_Msg_ResultadoRejeitada" name="Resultado da alteração" sourceRef="P3_Task_InformarRejeicaoRestaurante" targetRef="P3_Task_ReceberResultadoAlteracao" />
+  </bpmn:collaboration>
+  <bpmn:process id="P3_Process_Restaurante" isExecutable="false">
+    <bpmn:startEvent id="P3_Start_DecideAtualizarCardapio" name="Decide atualizar o cardápio">
+      <bpmn:outgoing>P3_Flow_DecideAtualizarCardapio_to_JuncaoLaco</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="P3_Gw_JuncaoLaco">
+      <bpmn:incoming>P3_Flow_DecideAtualizarCardapio_to_JuncaoLaco</bpmn:incoming>
+      <bpmn:incoming>P3_Flow_CorrigirReenviar_to_JuncaoLaco_Sim</bpmn:incoming>
+      <bpmn:outgoing>P3_Flow_JuncaoLaco_to_QueAtualizar</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="P3_Gw_QueAtualizar" name="O que atualizar?">
+      <bpmn:incoming>P3_Flow_JuncaoLaco_to_QueAtualizar</bpmn:incoming>
+      <bpmn:outgoing>P3_Flow_QueAtualizar_to_EditarItensPrecosHorario_ItensPrecos</bpmn:outgoing>
+      <bpmn:outgoing>P3_Flow_QueAtualizar_to_PausarReativarItemRestaurante_Disponibilidade</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="P3_Task_EditarItensPrecosHorario" name="Editar itens, preços e horário de funcionamento">
+      <bpmn:incoming>P3_Flow_QueAtualizar_to_EditarItensPrecosHorario_ItensPrecos</bpmn:incoming>
+      <bpmn:outgoing>P3_Flow_EditarItensPrecosHorario_to_JuncaoEnvio</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="P3_Task_PausarReativarItemRestaurante" name="Pausar ou reativar item ou restaurante">
+      <bpmn:incoming>P3_Flow_QueAtualizar_to_PausarReativarItemRestaurante_Disponibilidade</bpmn:incoming>
+      <bpmn:outgoing>P3_Flow_PausarReativarItemRestaurante_to_JuncaoEnvio</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="P3_Gw_JuncaoEnvio">
+      <bpmn:incoming>P3_Flow_EditarItensPrecosHorario_to_JuncaoEnvio</bpmn:incoming>
+      <bpmn:incoming>P3_Flow_PausarReativarItemRestaurante_to_JuncaoEnvio</bpmn:incoming>
+      <bpmn:outgoing>P3_Flow_JuncaoEnvio_to_EnviarAlteracaoCardapio</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="P3_Task_EnviarAlteracaoCardapio" name="Enviar alteração do cardápio">
+      <bpmn:incoming>P3_Flow_JuncaoEnvio_to_EnviarAlteracaoCardapio</bpmn:incoming>
+      <bpmn:outgoing>P3_Flow_EnviarAlteracaoCardapio_to_ReceberResultadoAlteracao</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="P3_Task_ReceberResultadoAlteracao" name="Receber resultado da alteração">
+      <bpmn:incoming>P3_Flow_EnviarAlteracaoCardapio_to_ReceberResultadoAlteracao</bpmn:incoming>
+      <bpmn:outgoing>P3_Flow_ReceberResultadoAlteracao_to_AlteracaoPublicada</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:exclusiveGateway id="P3_Gw_AlteracaoPublicada" name="Alteração publicada?">
+      <bpmn:incoming>P3_Flow_ReceberResultadoAlteracao_to_AlteracaoPublicada</bpmn:incoming>
+      <bpmn:outgoing>P3_Flow_AlteracaoPublicada_to_CardapioAtualizado_Sim</bpmn:outgoing>
+      <bpmn:outgoing>P3_Flow_AlteracaoPublicada_to_CorrigirReenviar_Nao</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="P3_End_CardapioAtualizado" name="Cardápio atualizado">
+      <bpmn:incoming>P3_Flow_AlteracaoPublicada_to_CardapioAtualizado_Sim</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="P3_Gw_CorrigirReenviar" name="Corrigir e reenviar?">
+      <bpmn:incoming>P3_Flow_AlteracaoPublicada_to_CorrigirReenviar_Nao</bpmn:incoming>
+      <bpmn:outgoing>P3_Flow_CorrigirReenviar_to_AlteracaoDescartada_Nao</bpmn:outgoing>
+      <bpmn:outgoing>P3_Flow_CorrigirReenviar_to_JuncaoLaco_Sim</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="P3_End_AlteracaoDescartada" name="Alteração descartada">
+      <bpmn:incoming>P3_Flow_CorrigirReenviar_to_AlteracaoDescartada_Nao</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="P3_Flow_DecideAtualizarCardapio_to_JuncaoLaco" sourceRef="P3_Start_DecideAtualizarCardapio" targetRef="P3_Gw_JuncaoLaco" />
+    <bpmn:sequenceFlow id="P3_Flow_CorrigirReenviar_to_JuncaoLaco_Sim" name="sim" sourceRef="P3_Gw_CorrigirReenviar" targetRef="P3_Gw_JuncaoLaco" />
+    <bpmn:sequenceFlow id="P3_Flow_JuncaoLaco_to_QueAtualizar" sourceRef="P3_Gw_JuncaoLaco" targetRef="P3_Gw_QueAtualizar" />
+    <bpmn:sequenceFlow id="P3_Flow_QueAtualizar_to_EditarItensPrecosHorario_ItensPrecos" name="itens, preços ou horário" sourceRef="P3_Gw_QueAtualizar" targetRef="P3_Task_EditarItensPrecosHorario" />
+    <bpmn:sequenceFlow id="P3_Flow_QueAtualizar_to_PausarReativarItemRestaurante_Disponibilidade" name="disponibilidade" sourceRef="P3_Gw_QueAtualizar" targetRef="P3_Task_PausarReativarItemRestaurante" />
+    <bpmn:sequenceFlow id="P3_Flow_EditarItensPrecosHorario_to_JuncaoEnvio" sourceRef="P3_Task_EditarItensPrecosHorario" targetRef="P3_Gw_JuncaoEnvio" />
+    <bpmn:sequenceFlow id="P3_Flow_PausarReativarItemRestaurante_to_JuncaoEnvio" sourceRef="P3_Task_PausarReativarItemRestaurante" targetRef="P3_Gw_JuncaoEnvio" />
+    <bpmn:sequenceFlow id="P3_Flow_JuncaoEnvio_to_EnviarAlteracaoCardapio" sourceRef="P3_Gw_JuncaoEnvio" targetRef="P3_Task_EnviarAlteracaoCardapio" />
+    <bpmn:sequenceFlow id="P3_Flow_EnviarAlteracaoCardapio_to_ReceberResultadoAlteracao" sourceRef="P3_Task_EnviarAlteracaoCardapio" targetRef="P3_Task_ReceberResultadoAlteracao" />
+    <bpmn:sequenceFlow id="P3_Flow_ReceberResultadoAlteracao_to_AlteracaoPublicada" sourceRef="P3_Task_ReceberResultadoAlteracao" targetRef="P3_Gw_AlteracaoPublicada" />
+    <bpmn:sequenceFlow id="P3_Flow_AlteracaoPublicada_to_CardapioAtualizado_Sim" name="sim" sourceRef="P3_Gw_AlteracaoPublicada" targetRef="P3_End_CardapioAtualizado" />
+    <bpmn:sequenceFlow id="P3_Flow_AlteracaoPublicada_to_CorrigirReenviar_Nao" name="não" sourceRef="P3_Gw_AlteracaoPublicada" targetRef="P3_Gw_CorrigirReenviar" />
+    <bpmn:sequenceFlow id="P3_Flow_CorrigirReenviar_to_AlteracaoDescartada_Nao" name="não" sourceRef="P3_Gw_CorrigirReenviar" targetRef="P3_End_AlteracaoDescartada" />
+  </bpmn:process>
+  <bpmn:process id="P3_Process_Plataforma" isExecutable="false">
+    <bpmn:startEvent id="P3_Start_AlteracaoRecebida" name="Alteração recebida">
+      <bpmn:outgoing>P3_Flow_AlteracaoRecebida_to_ConferirRestauranteCredenciadoAtivo</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="P3_Start_AlteracaoRecebida_Msg" />
+    </bpmn:startEvent>
+    <bpmn:task id="P3_Task_ConferirRestauranteCredenciadoAtivo" name="Conferir restaurante credenciado e ativo">
+      <bpmn:incoming>P3_Flow_AlteracaoRecebida_to_ConferirRestauranteCredenciadoAtivo</bpmn:incoming>
+      <bpmn:outgoing>P3_Flow_ConferirRestauranteCredenciadoAtivo_to_RestauranteAtivo</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="P3_Gw_RestauranteAtivo" name="Restaurante ativo?">
+      <bpmn:incoming>P3_Flow_ConferirRestauranteCredenciadoAtivo_to_RestauranteAtivo</bpmn:incoming>
+      <bpmn:outgoing>P3_Flow_RestauranteAtivo_to_TipoAlteracao_Sim</bpmn:outgoing>
+      <bpmn:outgoing>P3_Flow_RestauranteAtivo_to_JuncaoRejeicao_Nao</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="P3_Gw_TipoAlteracao" name="Tipo de alteração?">
+      <bpmn:incoming>P3_Flow_RestauranteAtivo_to_TipoAlteracao_Sim</bpmn:incoming>
+      <bpmn:outgoing>P3_Flow_TipoAlteracao_to_ValidarItensPrecosHorario_Conteudo</bpmn:outgoing>
+      <bpmn:outgoing>P3_Flow_TipoAlteracao_to_JuncaoAplicacao_Disponibilidade</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="P3_Task_ValidarItensPrecosHorario" name="Validar itens, preços e horário">
+      <bpmn:incoming>P3_Flow_TipoAlteracao_to_ValidarItensPrecosHorario_Conteudo</bpmn:incoming>
+      <bpmn:outgoing>P3_Flow_ValidarItensPrecosHorario_to_DadosValidos</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="P3_Gw_DadosValidos" name="Dados válidos?">
+      <bpmn:incoming>P3_Flow_ValidarItensPrecosHorario_to_DadosValidos</bpmn:incoming>
+      <bpmn:outgoing>P3_Flow_DadosValidos_to_JuncaoAplicacao_Sim</bpmn:outgoing>
+      <bpmn:outgoing>P3_Flow_DadosValidos_to_JuncaoRejeicao_Nao</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="P3_Gw_JuncaoAplicacao">
+      <bpmn:incoming>P3_Flow_TipoAlteracao_to_JuncaoAplicacao_Disponibilidade</bpmn:incoming>
+      <bpmn:incoming>P3_Flow_DadosValidos_to_JuncaoAplicacao_Sim</bpmn:incoming>
+      <bpmn:outgoing>P3_Flow_JuncaoAplicacao_to_AplicarAlteracaoCardapio</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="P3_Task_AplicarAlteracaoCardapio" name="Aplicar alteração ao cardápio">
+      <bpmn:incoming>P3_Flow_JuncaoAplicacao_to_AplicarAlteracaoCardapio</bpmn:incoming>
+      <bpmn:outgoing>P3_Flow_AplicarAlteracaoCardapio_to_ConfirmarAlteracaoRestaurante</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sendTask id="P3_Task_ConfirmarAlteracaoRestaurante" name="Confirmar alteração ao restaurante">
+      <bpmn:incoming>P3_Flow_AplicarAlteracaoCardapio_to_ConfirmarAlteracaoRestaurante</bpmn:incoming>
+      <bpmn:outgoing>P3_Flow_ConfirmarAlteracaoRestaurante_to_AlteracaoAplicada</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="P3_End_AlteracaoAplicada" name="Alteração aplicada">
+      <bpmn:incoming>P3_Flow_ConfirmarAlteracaoRestaurante_to_AlteracaoAplicada</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="P3_Gw_JuncaoRejeicao">
+      <bpmn:incoming>P3_Flow_RestauranteAtivo_to_JuncaoRejeicao_Nao</bpmn:incoming>
+      <bpmn:incoming>P3_Flow_DadosValidos_to_JuncaoRejeicao_Nao</bpmn:incoming>
+      <bpmn:outgoing>P3_Flow_JuncaoRejeicao_to_InformarRejeicaoRestaurante</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="P3_Task_InformarRejeicaoRestaurante" name="Informar rejeição ao restaurante">
+      <bpmn:incoming>P3_Flow_JuncaoRejeicao_to_InformarRejeicaoRestaurante</bpmn:incoming>
+      <bpmn:outgoing>P3_Flow_InformarRejeicaoRestaurante_to_AlteracaoRejeitada</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="P3_End_AlteracaoRejeitada" name="Alteração rejeitada">
+      <bpmn:incoming>P3_Flow_InformarRejeicaoRestaurante_to_AlteracaoRejeitada</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="P3_Flow_AlteracaoRecebida_to_ConferirRestauranteCredenciadoAtivo" sourceRef="P3_Start_AlteracaoRecebida" targetRef="P3_Task_ConferirRestauranteCredenciadoAtivo" />
+    <bpmn:sequenceFlow id="P3_Flow_ConferirRestauranteCredenciadoAtivo_to_RestauranteAtivo" sourceRef="P3_Task_ConferirRestauranteCredenciadoAtivo" targetRef="P3_Gw_RestauranteAtivo" />
+    <bpmn:sequenceFlow id="P3_Flow_RestauranteAtivo_to_TipoAlteracao_Sim" name="sim" sourceRef="P3_Gw_RestauranteAtivo" targetRef="P3_Gw_TipoAlteracao" />
+    <bpmn:sequenceFlow id="P3_Flow_RestauranteAtivo_to_JuncaoRejeicao_Nao" name="não" sourceRef="P3_Gw_RestauranteAtivo" targetRef="P3_Gw_JuncaoRejeicao" />
+    <bpmn:sequenceFlow id="P3_Flow_TipoAlteracao_to_ValidarItensPrecosHorario_Conteudo" name="conteúdo" sourceRef="P3_Gw_TipoAlteracao" targetRef="P3_Task_ValidarItensPrecosHorario" />
+    <bpmn:sequenceFlow id="P3_Flow_TipoAlteracao_to_JuncaoAplicacao_Disponibilidade" name="disponibilidade" sourceRef="P3_Gw_TipoAlteracao" targetRef="P3_Gw_JuncaoAplicacao" />
+    <bpmn:sequenceFlow id="P3_Flow_ValidarItensPrecosHorario_to_DadosValidos" sourceRef="P3_Task_ValidarItensPrecosHorario" targetRef="P3_Gw_DadosValidos" />
+    <bpmn:sequenceFlow id="P3_Flow_DadosValidos_to_JuncaoAplicacao_Sim" name="sim" sourceRef="P3_Gw_DadosValidos" targetRef="P3_Gw_JuncaoAplicacao" />
+    <bpmn:sequenceFlow id="P3_Flow_DadosValidos_to_JuncaoRejeicao_Nao" name="não" sourceRef="P3_Gw_DadosValidos" targetRef="P3_Gw_JuncaoRejeicao" />
+    <bpmn:sequenceFlow id="P3_Flow_JuncaoAplicacao_to_AplicarAlteracaoCardapio" sourceRef="P3_Gw_JuncaoAplicacao" targetRef="P3_Task_AplicarAlteracaoCardapio" />
+    <bpmn:sequenceFlow id="P3_Flow_AplicarAlteracaoCardapio_to_ConfirmarAlteracaoRestaurante" sourceRef="P3_Task_AplicarAlteracaoCardapio" targetRef="P3_Task_ConfirmarAlteracaoRestaurante" />
+    <bpmn:sequenceFlow id="P3_Flow_ConfirmarAlteracaoRestaurante_to_AlteracaoAplicada" sourceRef="P3_Task_ConfirmarAlteracaoRestaurante" targetRef="P3_End_AlteracaoAplicada" />
+    <bpmn:sequenceFlow id="P3_Flow_JuncaoRejeicao_to_InformarRejeicaoRestaurante" sourceRef="P3_Gw_JuncaoRejeicao" targetRef="P3_Task_InformarRejeicaoRestaurante" />
+    <bpmn:sequenceFlow id="P3_Flow_InformarRejeicaoRestaurante_to_AlteracaoRejeitada" sourceRef="P3_Task_InformarRejeicaoRestaurante" targetRef="P3_End_AlteracaoRejeitada" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_P3">
+    <bpmndi:BPMNPlane id="BPMNPlane_P3" bpmnElement="Collaboration_P3">
+      <bpmndi:BPMNShape id="P3_Pool_Restaurante_di" bpmnElement="P3_Pool_Restaurante" isHorizontal="true">
+        <dc:Bounds x="160" y="40" width="2150" height="520" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_Start_DecideAtualizarCardapio_di" bpmnElement="P3_Start_DecideAtualizarCardapio">
+        <dc:Bounds x="262" y="282" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="230" y="322" width="100" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_Gw_JuncaoLaco_di" bpmnElement="P3_Gw_JuncaoLaco" isMarkerVisible="true">
+        <dc:Bounds x="345" y="275" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_Gw_QueAtualizar_di" bpmnElement="P3_Gw_QueAtualizar" isMarkerVisible="true">
+        <dc:Bounds x="445" y="275" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="498" y="286" width="90" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_Task_EditarItensPrecosHorario_di" bpmnElement="P3_Task_EditarItensPrecosHorario">
+        <dc:Bounds x="570" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_Task_PausarReativarItemRestaurante_di" bpmnElement="P3_Task_PausarReativarItemRestaurante">
+        <dc:Bounds x="570" y="360" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_Gw_JuncaoEnvio_di" bpmnElement="P3_Gw_JuncaoEnvio" isMarkerVisible="true">
+        <dc:Bounds x="745" y="275" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_Task_EnviarAlteracaoCardapio_di" bpmnElement="P3_Task_EnviarAlteracaoCardapio">
+        <dc:Bounds x="820" y="260" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_Task_ReceberResultadoAlteracao_di" bpmnElement="P3_Task_ReceberResultadoAlteracao">
+        <dc:Bounds x="1870" y="260" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_Gw_AlteracaoPublicada_di" bpmnElement="P3_Gw_AlteracaoPublicada" isMarkerVisible="true">
+        <dc:Bounds x="2025" y="275" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2005" y="245" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_End_CardapioAtualizado_di" bpmnElement="P3_End_CardapioAtualizado">
+        <dc:Bounds x="2132" y="282" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2174" y="286" width="66" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_Gw_CorrigirReenviar_di" bpmnElement="P3_Gw_CorrigirReenviar" isMarkerVisible="true">
+        <dc:Bounds x="2025" y="405" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1945" y="416" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_End_AlteracaoDescartada_di" bpmnElement="P3_End_AlteracaoDescartada">
+        <dc:Bounds x="2132" y="412" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2160" y="416" width="100" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="P3_Flow_DecideAtualizarCardapio_to_JuncaoLaco_di" bpmnElement="P3_Flow_DecideAtualizarCardapio_to_JuncaoLaco">
+        <di:waypoint x="298" y="300" />
+        <di:waypoint x="345" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_Flow_CorrigirReenviar_to_JuncaoLaco_Sim_di" bpmnElement="P3_Flow_CorrigirReenviar_to_JuncaoLaco_Sim">
+        <di:waypoint x="2050" y="455" />
+        <di:waypoint x="2050" y="500" />
+        <di:waypoint x="370" y="500" />
+        <di:waypoint x="370" y="325" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2056" y="461" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_Flow_JuncaoLaco_to_QueAtualizar_di" bpmnElement="P3_Flow_JuncaoLaco_to_QueAtualizar">
+        <di:waypoint x="395" y="300" />
+        <di:waypoint x="445" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_Flow_QueAtualizar_to_EditarItensPrecosHorario_ItensPrecos_di" bpmnElement="P3_Flow_QueAtualizar_to_EditarItensPrecosHorario_ItensPrecos">
+        <di:waypoint x="470" y="275" />
+        <di:waypoint x="470" y="200" />
+        <di:waypoint x="570" y="200" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="476" y="255" width="150" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_Flow_QueAtualizar_to_PausarReativarItemRestaurante_Disponibilidade_di" bpmnElement="P3_Flow_QueAtualizar_to_PausarReativarItemRestaurante_Disponibilidade">
+        <di:waypoint x="470" y="325" />
+        <di:waypoint x="470" y="400" />
+        <di:waypoint x="570" y="400" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="476" y="331" width="100" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_Flow_EditarItensPrecosHorario_to_JuncaoEnvio_di" bpmnElement="P3_Flow_EditarItensPrecosHorario_to_JuncaoEnvio">
+        <di:waypoint x="670" y="200" />
+        <di:waypoint x="770" y="200" />
+        <di:waypoint x="770" y="275" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_Flow_PausarReativarItemRestaurante_to_JuncaoEnvio_di" bpmnElement="P3_Flow_PausarReativarItemRestaurante_to_JuncaoEnvio">
+        <di:waypoint x="670" y="400" />
+        <di:waypoint x="770" y="400" />
+        <di:waypoint x="770" y="325" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_Flow_JuncaoEnvio_to_EnviarAlteracaoCardapio_di" bpmnElement="P3_Flow_JuncaoEnvio_to_EnviarAlteracaoCardapio">
+        <di:waypoint x="795" y="300" />
+        <di:waypoint x="820" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_Flow_EnviarAlteracaoCardapio_to_ReceberResultadoAlteracao_di" bpmnElement="P3_Flow_EnviarAlteracaoCardapio_to_ReceberResultadoAlteracao">
+        <di:waypoint x="920" y="300" />
+        <di:waypoint x="1870" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_Flow_ReceberResultadoAlteracao_to_AlteracaoPublicada_di" bpmnElement="P3_Flow_ReceberResultadoAlteracao_to_AlteracaoPublicada">
+        <di:waypoint x="1970" y="300" />
+        <di:waypoint x="2025" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_Flow_AlteracaoPublicada_to_CardapioAtualizado_Sim_di" bpmnElement="P3_Flow_AlteracaoPublicada_to_CardapioAtualizado_Sim">
+        <di:waypoint x="2075" y="300" />
+        <di:waypoint x="2132" y="300" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2083" y="282" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_Flow_AlteracaoPublicada_to_CorrigirReenviar_Nao_di" bpmnElement="P3_Flow_AlteracaoPublicada_to_CorrigirReenviar_Nao">
+        <di:waypoint x="2050" y="325" />
+        <di:waypoint x="2050" y="405" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2056" y="331" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_Flow_CorrigirReenviar_to_AlteracaoDescartada_Nao_di" bpmnElement="P3_Flow_CorrigirReenviar_to_AlteracaoDescartada_Nao">
+        <di:waypoint x="2075" y="430" />
+        <di:waypoint x="2132" y="430" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2083" y="412" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="P3_Pool_Plataforma_di" bpmnElement="P3_Pool_Plataforma" isHorizontal="true">
+        <dc:Bounds x="160" y="620" width="2150" height="440" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_Start_AlteracaoRecebida_di" bpmnElement="P3_Start_AlteracaoRecebida">
+        <dc:Bounds x="852" y="782" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="820" y="822" width="100" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_Task_ConferirRestauranteCredenciadoAtivo_di" bpmnElement="P3_Task_ConferirRestauranteCredenciadoAtivo">
+        <dc:Bounds x="950" y="760" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_Gw_RestauranteAtivo_di" bpmnElement="P3_Gw_RestauranteAtivo" isMarkerVisible="true">
+        <dc:Bounds x="1105" y="775" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1085" y="742" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_Gw_TipoAlteracao_di" bpmnElement="P3_Gw_TipoAlteracao" isMarkerVisible="true">
+        <dc:Bounds x="1220" y="775" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1200" y="828" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_Task_ValidarItensPrecosHorario_di" bpmnElement="P3_Task_ValidarItensPrecosHorario">
+        <dc:Bounds x="1340" y="660" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_Gw_DadosValidos_di" bpmnElement="P3_Gw_DadosValidos" isMarkerVisible="true">
+        <dc:Bounds x="1490" y="675" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1470" y="642" width="90" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_Gw_JuncaoAplicacao_di" bpmnElement="P3_Gw_JuncaoAplicacao" isMarkerVisible="true">
+        <dc:Bounds x="1615" y="775" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_Task_AplicarAlteracaoCardapio_di" bpmnElement="P3_Task_AplicarAlteracaoCardapio">
+        <dc:Bounds x="1710" y="760" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_Task_ConfirmarAlteracaoRestaurante_di" bpmnElement="P3_Task_ConfirmarAlteracaoRestaurante">
+        <dc:Bounds x="1870" y="760" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_End_AlteracaoAplicada_di" bpmnElement="P3_End_AlteracaoAplicada">
+        <dc:Bounds x="2002" y="782" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1986" y="826" width="68" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_Gw_JuncaoRejeicao_di" bpmnElement="P3_Gw_JuncaoRejeicao" isMarkerVisible="true">
+        <dc:Bounds x="1845" y="925" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_Task_InformarRejeicaoRestaurante_di" bpmnElement="P3_Task_InformarRejeicaoRestaurante">
+        <dc:Bounds x="2020" y="910" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_End_AlteracaoRejeitada_di" bpmnElement="P3_End_AlteracaoRejeitada">
+        <dc:Bounds x="2182" y="932" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2150" y="972" width="100" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="P3_Flow_AlteracaoRecebida_to_ConferirRestauranteCredenciadoAtivo_di" bpmnElement="P3_Flow_AlteracaoRecebida_to_ConferirRestauranteCredenciadoAtivo">
+        <di:waypoint x="888" y="800" />
+        <di:waypoint x="950" y="800" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_Flow_ConferirRestauranteCredenciadoAtivo_to_RestauranteAtivo_di" bpmnElement="P3_Flow_ConferirRestauranteCredenciadoAtivo_to_RestauranteAtivo">
+        <di:waypoint x="1050" y="800" />
+        <di:waypoint x="1105" y="800" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_Flow_RestauranteAtivo_to_TipoAlteracao_Sim_di" bpmnElement="P3_Flow_RestauranteAtivo_to_TipoAlteracao_Sim">
+        <di:waypoint x="1155" y="800" />
+        <di:waypoint x="1220" y="800" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1163" y="782" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_Flow_RestauranteAtivo_to_JuncaoRejeicao_Nao_di" bpmnElement="P3_Flow_RestauranteAtivo_to_JuncaoRejeicao_Nao">
+        <di:waypoint x="1130" y="825" />
+        <di:waypoint x="1130" y="950" />
+        <di:waypoint x="1845" y="950" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1136" y="831" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_Flow_TipoAlteracao_to_ValidarItensPrecosHorario_Conteudo_di" bpmnElement="P3_Flow_TipoAlteracao_to_ValidarItensPrecosHorario_Conteudo">
+        <di:waypoint x="1245" y="775" />
+        <di:waypoint x="1245" y="700" />
+        <di:waypoint x="1340" y="700" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1251" y="755" width="54" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_Flow_TipoAlteracao_to_JuncaoAplicacao_Disponibilidade_di" bpmnElement="P3_Flow_TipoAlteracao_to_JuncaoAplicacao_Disponibilidade">
+        <di:waypoint x="1270" y="800" />
+        <di:waypoint x="1615" y="800" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1278" y="782" width="100" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_Flow_ValidarItensPrecosHorario_to_DadosValidos_di" bpmnElement="P3_Flow_ValidarItensPrecosHorario_to_DadosValidos">
+        <di:waypoint x="1440" y="700" />
+        <di:waypoint x="1490" y="700" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_Flow_DadosValidos_to_JuncaoAplicacao_Sim_di" bpmnElement="P3_Flow_DadosValidos_to_JuncaoAplicacao_Sim">
+        <di:waypoint x="1540" y="700" />
+        <di:waypoint x="1640" y="700" />
+        <di:waypoint x="1640" y="775" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1548" y="682" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_Flow_DadosValidos_to_JuncaoRejeicao_Nao_di" bpmnElement="P3_Flow_DadosValidos_to_JuncaoRejeicao_Nao">
+        <di:waypoint x="1515" y="725" />
+        <di:waypoint x="1515" y="900" />
+        <di:waypoint x="1870" y="900" />
+        <di:waypoint x="1870" y="925" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1521" y="731" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_Flow_JuncaoAplicacao_to_AplicarAlteracaoCardapio_di" bpmnElement="P3_Flow_JuncaoAplicacao_to_AplicarAlteracaoCardapio">
+        <di:waypoint x="1665" y="800" />
+        <di:waypoint x="1710" y="800" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_Flow_AplicarAlteracaoCardapio_to_ConfirmarAlteracaoRestaurante_di" bpmnElement="P3_Flow_AplicarAlteracaoCardapio_to_ConfirmarAlteracaoRestaurante">
+        <di:waypoint x="1810" y="800" />
+        <di:waypoint x="1870" y="800" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_Flow_ConfirmarAlteracaoRestaurante_to_AlteracaoAplicada_di" bpmnElement="P3_Flow_ConfirmarAlteracaoRestaurante_to_AlteracaoAplicada">
+        <di:waypoint x="1970" y="800" />
+        <di:waypoint x="2002" y="800" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_Flow_JuncaoRejeicao_to_InformarRejeicaoRestaurante_di" bpmnElement="P3_Flow_JuncaoRejeicao_to_InformarRejeicaoRestaurante">
+        <di:waypoint x="1895" y="950" />
+        <di:waypoint x="2020" y="950" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_Flow_InformarRejeicaoRestaurante_to_AlteracaoRejeitada_di" bpmnElement="P3_Flow_InformarRejeicaoRestaurante_to_AlteracaoRejeitada">
+        <di:waypoint x="2120" y="950" />
+        <di:waypoint x="2182" y="950" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_Msg_AlteracaoCardapio_di" bpmnElement="P3_Msg_AlteracaoCardapio">
+        <di:waypoint x="870" y="340" />
+        <di:waypoint x="870" y="782" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="878" y="578" width="150" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_Msg_ResultadoAplicada_di" bpmnElement="P3_Msg_ResultadoAplicada">
+        <di:waypoint x="1890" y="760" />
+        <di:waypoint x="1890" y="340" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1750" y="578" width="135" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_Msg_ResultadoRejeitada_di" bpmnElement="P3_Msg_ResultadoRejeitada">
+        <di:waypoint x="2070" y="910" />
+        <di:waypoint x="2070" y="640" />
+        <di:waypoint x="1950" y="640" />
+        <di:waypoint x="1950" y="340" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1958" y="578" width="135" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

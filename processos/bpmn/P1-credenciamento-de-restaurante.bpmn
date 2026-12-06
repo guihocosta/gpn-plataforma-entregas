@@ -1,0 +1,857 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_P1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="bpmn-js (https://demo.bpmn.io)" exporterVersion="18.33.1">
+  <bpmn:collaboration id="Collaboration_P1">
+    <bpmn:participant id="P1_Pool_Restaurante" name="Restaurante" processRef="P1_Process_Restaurante" />
+    <bpmn:participant id="P1_Pool_Plataforma" name="Plataforma" processRef="P1_Process_Plataforma" />
+    <bpmn:messageFlow id="P1_Msg_PedidoCredenciamento" name="Pedido de credenciamento" sourceRef="P1_Task_EnviarSolicitacao" targetRef="P1_Start_SolicitacaoRecebida" />
+    <bpmn:messageFlow id="P1_Msg_PendenciaCredenciamento" name="Pendência no credenciamento" sourceRef="P1_Task_NotificarPendenciaRestaurante" targetRef="P1_Task_ReceberPendenciaCredenciamento" />
+    <bpmn:messageFlow id="P1_Msg_DocumentosCorrigidos" name="Documentos corrigidos" sourceRef="P1_Task_ReenviarDocumentos" targetRef="P1_Task_ReceberDocumentosCorrigidos" />
+    <bpmn:messageFlow id="P1_Msg_AvisoAtrasoAnalise" name="Aviso de atraso na análise" sourceRef="P1_Task_AvisarRestauranteSobreAtraso" targetRef="P1_Task_ReceberAvisoAtrasoAnalise" />
+    <bpmn:messageFlow id="P1_Msg_ContratoDigital" name="Contrato digital" sourceRef="P1_Task_EnviarContratoDigital" targetRef="P1_Task_ReceberContratoDigital" />
+    <bpmn:messageFlow id="P1_Msg_ContratoAssinado" name="Contrato assinado" sourceRef="P1_Task_EnviarContratoAssinado" targetRef="P1_Task_ReceberContratoAssinado" />
+    <bpmn:messageFlow id="P1_Msg_ResultadoCredenciamento" name="Resultado do credenciamento" sourceRef="P1_Task_ComunicarResultadoRestaurante" targetRef="P1_Task_ReceberResultadoCredenciamento" />
+  </bpmn:collaboration>
+  <bpmn:process id="P1_Process_Restaurante" isExecutable="false">
+    <bpmn:startEvent id="P1_Start_DecideVenderPlataforma" name="Decide vender na plataforma">
+      <bpmn:outgoing>P1_Flow_DecideVenderPlataforma_to_PreencherSolicitacaoAnexarDocumentos</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="P1_Task_PreencherSolicitacaoAnexarDocumentos" name="Preencher solicitação e anexar documentos">
+      <bpmn:incoming>P1_Flow_DecideVenderPlataforma_to_PreencherSolicitacaoAnexarDocumentos</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_PreencherSolicitacaoAnexarDocumentos_to_EnviarSolicitacao</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sendTask id="P1_Task_EnviarSolicitacao" name="Enviar solicitação">
+      <bpmn:incoming>P1_Flow_PreencherSolicitacaoAnexarDocumentos_to_EnviarSolicitacao</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_EnviarSolicitacao_to_JuncaoEspera</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:exclusiveGateway id="P1_Gw_JuncaoEspera">
+      <bpmn:incoming>P1_Flow_EnviarSolicitacao_to_JuncaoEspera</bpmn:incoming>
+      <bpmn:incoming>P1_Flow_ReceberAvisoAtrasoAnalise_to_JuncaoEspera</bpmn:incoming>
+      <bpmn:incoming>P1_Flow_CorrigirPendencia_to_JuncaoEspera</bpmn:incoming>
+      <bpmn:incoming>P1_Flow_AssinarContrato_to_JuncaoEspera</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_JuncaoEspera_to_EsperaMensagens</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:eventBasedGateway id="P1_Gw_EsperaMensagens">
+      <bpmn:incoming>P1_Flow_JuncaoEspera_to_EsperaMensagens</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_EsperaMensagens_to_ReceberResultadoCredenciamento</bpmn:outgoing>
+      <bpmn:outgoing>P1_Flow_EsperaMensagens_to_ReceberAvisoAtrasoAnalise</bpmn:outgoing>
+      <bpmn:outgoing>P1_Flow_EsperaMensagens_to_ReceberPendenciaCredenciamento</bpmn:outgoing>
+      <bpmn:outgoing>P1_Flow_EsperaMensagens_to_ReceberContratoDigital</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:receiveTask id="P1_Task_ReceberAvisoAtrasoAnalise" name="Receber aviso de atraso na análise">
+      <bpmn:incoming>P1_Flow_EsperaMensagens_to_ReceberAvisoAtrasoAnalise</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_ReceberAvisoAtrasoAnalise_to_JuncaoEspera</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:receiveTask id="P1_Task_ReceberResultadoCredenciamento" name="Receber resultado do credenciamento">
+      <bpmn:incoming>P1_Flow_EsperaMensagens_to_ReceberResultadoCredenciamento</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_ReceberResultadoCredenciamento_to_Resultado</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:exclusiveGateway id="P1_Gw_Resultado" name="Resultado?">
+      <bpmn:incoming>P1_Flow_ReceberResultadoCredenciamento_to_Resultado</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_Resultado_to_RestauranteAtivo_Ativo</bpmn:outgoing>
+      <bpmn:outgoing>P1_Flow_Resultado_to_SolicitacaoRecusadaArquivada_RecusadoArquivado</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="P1_End_RestauranteAtivo" name="Restaurante ativo">
+      <bpmn:incoming>P1_Flow_Resultado_to_RestauranteAtivo_Ativo</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="P1_End_SolicitacaoRecusadaArquivada" name="Solicitação recusada ou arquivada">
+      <bpmn:incoming>P1_Flow_Resultado_to_SolicitacaoRecusadaArquivada_RecusadoArquivado</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:receiveTask id="P1_Task_ReceberPendenciaCredenciamento" name="Receber pendência no credenciamento">
+      <bpmn:incoming>P1_Flow_EsperaMensagens_to_ReceberPendenciaCredenciamento</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_ReceberPendenciaCredenciamento_to_CorrigirPendencia</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:subProcess id="P1_Sub_CorrigirPendencia" name="Corrigir pendência">
+      <bpmn:incoming>P1_Flow_ReceberPendenciaCredenciamento_to_CorrigirPendencia</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_CorrigirPendencia_to_JuncaoEspera</bpmn:outgoing>
+      <bpmn:startEvent id="P1_Start_CorrigirPendencia">
+        <bpmn:outgoing>P1_Flow_CorrigirPendencia_to_CorrigirDocumentos</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:task id="P1_Task_CorrigirDocumentos" name="Corrigir documentos">
+        <bpmn:incoming>P1_Flow_CorrigirPendencia_to_CorrigirDocumentos</bpmn:incoming>
+        <bpmn:outgoing>P1_Flow_CorrigirDocumentos_to_ReenviarDocumentos</bpmn:outgoing>
+      </bpmn:task>
+      <bpmn:sendTask id="P1_Task_ReenviarDocumentos" name="Reenviar documentos">
+        <bpmn:incoming>P1_Flow_CorrigirDocumentos_to_ReenviarDocumentos</bpmn:incoming>
+        <bpmn:outgoing>P1_Flow_ReenviarDocumentos_to_CorrigirPendencia</bpmn:outgoing>
+      </bpmn:sendTask>
+      <bpmn:endEvent id="P1_End_CorrigirPendencia">
+        <bpmn:incoming>P1_Flow_ReenviarDocumentos_to_CorrigirPendencia</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="P1_Flow_CorrigirPendencia_to_CorrigirDocumentos" sourceRef="P1_Start_CorrigirPendencia" targetRef="P1_Task_CorrigirDocumentos" />
+      <bpmn:sequenceFlow id="P1_Flow_CorrigirDocumentos_to_ReenviarDocumentos" sourceRef="P1_Task_CorrigirDocumentos" targetRef="P1_Task_ReenviarDocumentos" />
+      <bpmn:sequenceFlow id="P1_Flow_ReenviarDocumentos_to_CorrigirPendencia" sourceRef="P1_Task_ReenviarDocumentos" targetRef="P1_End_CorrigirPendencia" />
+    </bpmn:subProcess>
+    <bpmn:endEvent id="P1_End_ArquivadaPorPendencia" name="Solicitação arquivada">
+      <bpmn:incoming>P1_Flow_PrazoPendenciaEsgotado_to_ArquivadaPorPendencia</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:receiveTask id="P1_Task_ReceberContratoDigital" name="Receber contrato digital">
+      <bpmn:incoming>P1_Flow_EsperaMensagens_to_ReceberContratoDigital</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_ReceberContratoDigital_to_AssinarContrato</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:subProcess id="P1_Sub_AssinarContrato" name="Assinar contrato">
+      <bpmn:incoming>P1_Flow_ReceberContratoDigital_to_AssinarContrato</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_AssinarContrato_to_JuncaoEspera</bpmn:outgoing>
+      <bpmn:startEvent id="P1_Start_AssinarContrato">
+        <bpmn:outgoing>P1_Flow_AssinarContrato_to_AssinarContratoDigital</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:task id="P1_Task_AssinarContratoDigital" name="Assinar contrato digital">
+        <bpmn:incoming>P1_Flow_AssinarContrato_to_AssinarContratoDigital</bpmn:incoming>
+        <bpmn:outgoing>P1_Flow_AssinarContratoDigital_to_EnviarContratoAssinado</bpmn:outgoing>
+      </bpmn:task>
+      <bpmn:sendTask id="P1_Task_EnviarContratoAssinado" name="Enviar contrato assinado">
+        <bpmn:incoming>P1_Flow_AssinarContratoDigital_to_EnviarContratoAssinado</bpmn:incoming>
+        <bpmn:outgoing>P1_Flow_EnviarContratoAssinado_to_AssinarContrato</bpmn:outgoing>
+      </bpmn:sendTask>
+      <bpmn:endEvent id="P1_End_AssinarContrato">
+        <bpmn:incoming>P1_Flow_EnviarContratoAssinado_to_AssinarContrato</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="P1_Flow_AssinarContrato_to_AssinarContratoDigital" sourceRef="P1_Start_AssinarContrato" targetRef="P1_Task_AssinarContratoDigital" />
+      <bpmn:sequenceFlow id="P1_Flow_AssinarContratoDigital_to_EnviarContratoAssinado" sourceRef="P1_Task_AssinarContratoDigital" targetRef="P1_Task_EnviarContratoAssinado" />
+      <bpmn:sequenceFlow id="P1_Flow_EnviarContratoAssinado_to_AssinarContrato" sourceRef="P1_Task_EnviarContratoAssinado" targetRef="P1_End_AssinarContrato" />
+    </bpmn:subProcess>
+    <bpmn:endEvent id="P1_End_ArquivadaPorContrato" name="Solicitação arquivada">
+      <bpmn:incoming>P1_Flow_PrazoContratoEsgotado_to_ArquivadaPorContrato</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:boundaryEvent id="P1_Boundary_PrazoPendenciaEsgotado" name="Prazo da pendência esgotado" attachedToRef="P1_Sub_CorrigirPendencia">
+      <bpmn:outgoing>P1_Flow_PrazoPendenciaEsgotado_to_ArquivadaPorPendencia</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="P1_Boundary_PrazoPendenciaEsgotado_Timer">
+        <bpmn:timeDate xsi:type="bpmn:tFormalExpression">data da pendência + 7 dias</bpmn:timeDate>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="P1_Boundary_PrazoContratoEsgotado" name="Prazo do contrato esgotado" attachedToRef="P1_Sub_AssinarContrato">
+      <bpmn:outgoing>P1_Flow_PrazoContratoEsgotado_to_ArquivadaPorContrato</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="P1_Boundary_PrazoContratoEsgotado_Timer">
+        <bpmn:timeDate xsi:type="bpmn:tFormalExpression">data do envio do contrato + 7 dias</bpmn:timeDate>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:sequenceFlow id="P1_Flow_DecideVenderPlataforma_to_PreencherSolicitacaoAnexarDocumentos" sourceRef="P1_Start_DecideVenderPlataforma" targetRef="P1_Task_PreencherSolicitacaoAnexarDocumentos" />
+    <bpmn:sequenceFlow id="P1_Flow_PreencherSolicitacaoAnexarDocumentos_to_EnviarSolicitacao" sourceRef="P1_Task_PreencherSolicitacaoAnexarDocumentos" targetRef="P1_Task_EnviarSolicitacao" />
+    <bpmn:sequenceFlow id="P1_Flow_EnviarSolicitacao_to_JuncaoEspera" sourceRef="P1_Task_EnviarSolicitacao" targetRef="P1_Gw_JuncaoEspera" />
+    <bpmn:sequenceFlow id="P1_Flow_ReceberAvisoAtrasoAnalise_to_JuncaoEspera" sourceRef="P1_Task_ReceberAvisoAtrasoAnalise" targetRef="P1_Gw_JuncaoEspera" />
+    <bpmn:sequenceFlow id="P1_Flow_CorrigirPendencia_to_JuncaoEspera" sourceRef="P1_Sub_CorrigirPendencia" targetRef="P1_Gw_JuncaoEspera" />
+    <bpmn:sequenceFlow id="P1_Flow_AssinarContrato_to_JuncaoEspera" sourceRef="P1_Sub_AssinarContrato" targetRef="P1_Gw_JuncaoEspera" />
+    <bpmn:sequenceFlow id="P1_Flow_JuncaoEspera_to_EsperaMensagens" sourceRef="P1_Gw_JuncaoEspera" targetRef="P1_Gw_EsperaMensagens" />
+    <bpmn:sequenceFlow id="P1_Flow_EsperaMensagens_to_ReceberResultadoCredenciamento" sourceRef="P1_Gw_EsperaMensagens" targetRef="P1_Task_ReceberResultadoCredenciamento" />
+    <bpmn:sequenceFlow id="P1_Flow_EsperaMensagens_to_ReceberAvisoAtrasoAnalise" sourceRef="P1_Gw_EsperaMensagens" targetRef="P1_Task_ReceberAvisoAtrasoAnalise" />
+    <bpmn:sequenceFlow id="P1_Flow_EsperaMensagens_to_ReceberPendenciaCredenciamento" sourceRef="P1_Gw_EsperaMensagens" targetRef="P1_Task_ReceberPendenciaCredenciamento" />
+    <bpmn:sequenceFlow id="P1_Flow_EsperaMensagens_to_ReceberContratoDigital" sourceRef="P1_Gw_EsperaMensagens" targetRef="P1_Task_ReceberContratoDigital" />
+    <bpmn:sequenceFlow id="P1_Flow_ReceberResultadoCredenciamento_to_Resultado" sourceRef="P1_Task_ReceberResultadoCredenciamento" targetRef="P1_Gw_Resultado" />
+    <bpmn:sequenceFlow id="P1_Flow_Resultado_to_RestauranteAtivo_Ativo" name="ativo" sourceRef="P1_Gw_Resultado" targetRef="P1_End_RestauranteAtivo" />
+    <bpmn:sequenceFlow id="P1_Flow_Resultado_to_SolicitacaoRecusadaArquivada_RecusadoArquivado" name="recusado ou arquivado" sourceRef="P1_Gw_Resultado" targetRef="P1_End_SolicitacaoRecusadaArquivada" />
+    <bpmn:sequenceFlow id="P1_Flow_ReceberPendenciaCredenciamento_to_CorrigirPendencia" sourceRef="P1_Task_ReceberPendenciaCredenciamento" targetRef="P1_Sub_CorrigirPendencia" />
+    <bpmn:sequenceFlow id="P1_Flow_PrazoPendenciaEsgotado_to_ArquivadaPorPendencia" sourceRef="P1_Boundary_PrazoPendenciaEsgotado" targetRef="P1_End_ArquivadaPorPendencia" />
+    <bpmn:sequenceFlow id="P1_Flow_ReceberContratoDigital_to_AssinarContrato" sourceRef="P1_Task_ReceberContratoDigital" targetRef="P1_Sub_AssinarContrato" />
+    <bpmn:sequenceFlow id="P1_Flow_PrazoContratoEsgotado_to_ArquivadaPorContrato" sourceRef="P1_Boundary_PrazoContratoEsgotado" targetRef="P1_End_ArquivadaPorContrato" />
+  </bpmn:process>
+  <bpmn:process id="P1_Process_Plataforma" isExecutable="false">
+    <bpmn:laneSet id="P1_Process_Plataforma_LaneSet">
+      <bpmn:lane id="P1_Lane_AnalistaCadastro" name="Analista de cadastro">
+        <bpmn:flowNodeRef>P1_Task_AnalisarSolicitacao</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_Gw_ResultadoAnalise</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_Task_RegistrarMotivoRecusa</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_Boundary_48HAnalise</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="P1_Lane_SistemaCadastro" name="Sistema de cadastro">
+        <bpmn:flowNodeRef>P1_Start_SolicitacaoRecebida</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_Task_RegistrarSolicitacaoGerarProtocolo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_Gw_JuncaoConferencia</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_Task_ConferirDocumentosDados</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_Gw_CompletoValido</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_Gw_JuncaoPendencia</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_Task_NotificarPendenciaRestaurante</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_Gw_EsperaCorrecao</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_Task_ReceberDocumentosCorrigidos</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_Timer_PrazoPendenciaEsgotado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_Gw_JuncaoArquivamento</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_Task_ArquivarSolicitacao</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_Task_EnviarContratoDigital</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_Gw_EsperaAssinatura</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_Task_ReceberContratoAssinado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_Timer_PrazoContratoEsgotado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_Task_AtivarRestaurante</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_Gw_JuncaoResultado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_Task_ComunicarResultadoRestaurante</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_End_ResultadoComunicado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_Task_AvisarRestauranteSobreAtraso</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1_End_AtrasoAvisado</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="P1_Start_SolicitacaoRecebida" name="Solicitação recebida">
+      <bpmn:outgoing>P1_Flow_SolicitacaoRecebida_to_RegistrarSolicitacaoGerarProtocolo</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="P1_Start_SolicitacaoRecebida_Msg" />
+    </bpmn:startEvent>
+    <bpmn:task id="P1_Task_RegistrarSolicitacaoGerarProtocolo" name="Registrar solicitação e gerar protocolo">
+      <bpmn:incoming>P1_Flow_SolicitacaoRecebida_to_RegistrarSolicitacaoGerarProtocolo</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_RegistrarSolicitacaoGerarProtocolo_to_JuncaoConferencia</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="P1_Gw_JuncaoConferencia">
+      <bpmn:incoming>P1_Flow_RegistrarSolicitacaoGerarProtocolo_to_JuncaoConferencia</bpmn:incoming>
+      <bpmn:incoming>P1_Flow_ReceberDocumentosCorrigidos_to_JuncaoConferencia</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_JuncaoConferencia_to_ConferirDocumentosDados</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="P1_Task_ConferirDocumentosDados" name="Conferir documentos e dados">
+      <bpmn:incoming>P1_Flow_JuncaoConferencia_to_ConferirDocumentosDados</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_ConferirDocumentosDados_to_CompletoValido</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="P1_Gw_CompletoValido" name="Completo e válido?">
+      <bpmn:incoming>P1_Flow_ConferirDocumentosDados_to_CompletoValido</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_CompletoValido_to_AnalisarSolicitacao_Sim</bpmn:outgoing>
+      <bpmn:outgoing>P1_Flow_CompletoValido_to_JuncaoPendencia_Nao</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="P1_Gw_JuncaoPendencia">
+      <bpmn:incoming>P1_Flow_CompletoValido_to_JuncaoPendencia_Nao</bpmn:incoming>
+      <bpmn:incoming>P1_Flow_ResultadoAnalise_to_JuncaoPendencia_Pendencia</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_JuncaoPendencia_to_NotificarPendenciaRestaurante</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="P1_Task_NotificarPendenciaRestaurante" name="Notificar pendência ao restaurante">
+      <bpmn:incoming>P1_Flow_JuncaoPendencia_to_NotificarPendenciaRestaurante</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_NotificarPendenciaRestaurante_to_EsperaCorrecao</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:eventBasedGateway id="P1_Gw_EsperaCorrecao">
+      <bpmn:incoming>P1_Flow_NotificarPendenciaRestaurante_to_EsperaCorrecao</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_EsperaCorrecao_to_ReceberDocumentosCorrigidos</bpmn:outgoing>
+      <bpmn:outgoing>P1_Flow_EsperaCorrecao_to_PrazoPendenciaEsgotado</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:receiveTask id="P1_Task_ReceberDocumentosCorrigidos" name="Receber documentos corrigidos">
+      <bpmn:incoming>P1_Flow_EsperaCorrecao_to_ReceberDocumentosCorrigidos</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_ReceberDocumentosCorrigidos_to_JuncaoConferencia</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:intermediateCatchEvent id="P1_Timer_PrazoPendenciaEsgotado" name="Prazo da pendência esgotado">
+      <bpmn:incoming>P1_Flow_EsperaCorrecao_to_PrazoPendenciaEsgotado</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_PrazoPendenciaEsgotado_to_JuncaoArquivamento</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="P1_Timer_PrazoPendenciaEsgotado_Timer">
+        <bpmn:timeDate xsi:type="bpmn:tFormalExpression">data da pendência + 7 dias</bpmn:timeDate>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="P1_Gw_JuncaoArquivamento">
+      <bpmn:incoming>P1_Flow_PrazoPendenciaEsgotado_to_JuncaoArquivamento</bpmn:incoming>
+      <bpmn:incoming>P1_Flow_PrazoContratoEsgotado_to_JuncaoArquivamento</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_JuncaoArquivamento_to_ArquivarSolicitacao</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="P1_Task_ArquivarSolicitacao" name="Arquivar solicitação">
+      <bpmn:incoming>P1_Flow_JuncaoArquivamento_to_ArquivarSolicitacao</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_ArquivarSolicitacao_to_JuncaoResultado</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sendTask id="P1_Task_EnviarContratoDigital" name="Enviar contrato digital">
+      <bpmn:incoming>P1_Flow_ResultadoAnalise_to_EnviarContratoDigital_Aprovado</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_EnviarContratoDigital_to_EsperaAssinatura</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:eventBasedGateway id="P1_Gw_EsperaAssinatura">
+      <bpmn:incoming>P1_Flow_EnviarContratoDigital_to_EsperaAssinatura</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_EsperaAssinatura_to_ReceberContratoAssinado</bpmn:outgoing>
+      <bpmn:outgoing>P1_Flow_EsperaAssinatura_to_PrazoContratoEsgotado</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:receiveTask id="P1_Task_ReceberContratoAssinado" name="Receber contrato assinado">
+      <bpmn:incoming>P1_Flow_EsperaAssinatura_to_ReceberContratoAssinado</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_ReceberContratoAssinado_to_AtivarRestaurante</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:intermediateCatchEvent id="P1_Timer_PrazoContratoEsgotado" name="Prazo do contrato esgotado">
+      <bpmn:incoming>P1_Flow_EsperaAssinatura_to_PrazoContratoEsgotado</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_PrazoContratoEsgotado_to_JuncaoArquivamento</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="P1_Timer_PrazoContratoEsgotado_Timer">
+        <bpmn:timeDate xsi:type="bpmn:tFormalExpression">data do envio do contrato + 7 dias</bpmn:timeDate>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="P1_Task_AtivarRestaurante" name="Ativar restaurante">
+      <bpmn:incoming>P1_Flow_ReceberContratoAssinado_to_AtivarRestaurante</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_AtivarRestaurante_to_JuncaoResultado</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="P1_Gw_JuncaoResultado">
+      <bpmn:incoming>P1_Flow_ArquivarSolicitacao_to_JuncaoResultado</bpmn:incoming>
+      <bpmn:incoming>P1_Flow_AtivarRestaurante_to_JuncaoResultado</bpmn:incoming>
+      <bpmn:incoming>P1_Flow_RegistrarMotivoRecusa_to_JuncaoResultado</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_JuncaoResultado_to_ComunicarResultadoRestaurante</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="P1_Task_ComunicarResultadoRestaurante" name="Comunicar resultado ao restaurante">
+      <bpmn:incoming>P1_Flow_JuncaoResultado_to_ComunicarResultadoRestaurante</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_ComunicarResultadoRestaurante_to_ResultadoComunicado</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="P1_End_ResultadoComunicado" name="Resultado comunicado">
+      <bpmn:incoming>P1_Flow_ComunicarResultadoRestaurante_to_ResultadoComunicado</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sendTask id="P1_Task_AvisarRestauranteSobreAtraso" name="Avisar restaurante sobre atraso">
+      <bpmn:incoming>P1_Flow_48HAnalise_to_AvisarRestauranteSobreAtraso</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_AvisarRestauranteSobreAtraso_to_AtrasoAvisado</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="P1_End_AtrasoAvisado" name="Atraso avisado">
+      <bpmn:incoming>P1_Flow_AvisarRestauranteSobreAtraso_to_AtrasoAvisado</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="P1_Task_AnalisarSolicitacao" name="Analisar solicitação">
+      <bpmn:incoming>P1_Flow_CompletoValido_to_AnalisarSolicitacao_Sim</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_AnalisarSolicitacao_to_ResultadoAnalise</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="P1_Gw_ResultadoAnalise" name="Resultado da análise?">
+      <bpmn:incoming>P1_Flow_AnalisarSolicitacao_to_ResultadoAnalise</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_ResultadoAnalise_to_EnviarContratoDigital_Aprovado</bpmn:outgoing>
+      <bpmn:outgoing>P1_Flow_ResultadoAnalise_to_JuncaoPendencia_Pendencia</bpmn:outgoing>
+      <bpmn:outgoing>P1_Flow_ResultadoAnalise_to_RegistrarMotivoRecusa_Recusado</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="P1_Task_RegistrarMotivoRecusa" name="Registrar motivo da recusa">
+      <bpmn:incoming>P1_Flow_ResultadoAnalise_to_RegistrarMotivoRecusa_Recusado</bpmn:incoming>
+      <bpmn:outgoing>P1_Flow_RegistrarMotivoRecusa_to_JuncaoResultado</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:boundaryEvent id="P1_Boundary_48HAnalise" name="48 h sem análise" cancelActivity="false" attachedToRef="P1_Task_AnalisarSolicitacao">
+      <bpmn:outgoing>P1_Flow_48HAnalise_to_AvisarRestauranteSobreAtraso</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="P1_Boundary_48HAnalise_Timer">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT48H</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:sequenceFlow id="P1_Flow_SolicitacaoRecebida_to_RegistrarSolicitacaoGerarProtocolo" sourceRef="P1_Start_SolicitacaoRecebida" targetRef="P1_Task_RegistrarSolicitacaoGerarProtocolo" />
+    <bpmn:sequenceFlow id="P1_Flow_RegistrarSolicitacaoGerarProtocolo_to_JuncaoConferencia" sourceRef="P1_Task_RegistrarSolicitacaoGerarProtocolo" targetRef="P1_Gw_JuncaoConferencia" />
+    <bpmn:sequenceFlow id="P1_Flow_ReceberDocumentosCorrigidos_to_JuncaoConferencia" sourceRef="P1_Task_ReceberDocumentosCorrigidos" targetRef="P1_Gw_JuncaoConferencia" />
+    <bpmn:sequenceFlow id="P1_Flow_JuncaoConferencia_to_ConferirDocumentosDados" sourceRef="P1_Gw_JuncaoConferencia" targetRef="P1_Task_ConferirDocumentosDados" />
+    <bpmn:sequenceFlow id="P1_Flow_ConferirDocumentosDados_to_CompletoValido" sourceRef="P1_Task_ConferirDocumentosDados" targetRef="P1_Gw_CompletoValido" />
+    <bpmn:sequenceFlow id="P1_Flow_CompletoValido_to_AnalisarSolicitacao_Sim" name="sim" sourceRef="P1_Gw_CompletoValido" targetRef="P1_Task_AnalisarSolicitacao" />
+    <bpmn:sequenceFlow id="P1_Flow_CompletoValido_to_JuncaoPendencia_Nao" name="não" sourceRef="P1_Gw_CompletoValido" targetRef="P1_Gw_JuncaoPendencia" />
+    <bpmn:sequenceFlow id="P1_Flow_ResultadoAnalise_to_JuncaoPendencia_Pendencia" name="pendência" sourceRef="P1_Gw_ResultadoAnalise" targetRef="P1_Gw_JuncaoPendencia" />
+    <bpmn:sequenceFlow id="P1_Flow_JuncaoPendencia_to_NotificarPendenciaRestaurante" sourceRef="P1_Gw_JuncaoPendencia" targetRef="P1_Task_NotificarPendenciaRestaurante" />
+    <bpmn:sequenceFlow id="P1_Flow_NotificarPendenciaRestaurante_to_EsperaCorrecao" sourceRef="P1_Task_NotificarPendenciaRestaurante" targetRef="P1_Gw_EsperaCorrecao" />
+    <bpmn:sequenceFlow id="P1_Flow_EsperaCorrecao_to_ReceberDocumentosCorrigidos" sourceRef="P1_Gw_EsperaCorrecao" targetRef="P1_Task_ReceberDocumentosCorrigidos" />
+    <bpmn:sequenceFlow id="P1_Flow_EsperaCorrecao_to_PrazoPendenciaEsgotado" sourceRef="P1_Gw_EsperaCorrecao" targetRef="P1_Timer_PrazoPendenciaEsgotado" />
+    <bpmn:sequenceFlow id="P1_Flow_PrazoPendenciaEsgotado_to_JuncaoArquivamento" sourceRef="P1_Timer_PrazoPendenciaEsgotado" targetRef="P1_Gw_JuncaoArquivamento" />
+    <bpmn:sequenceFlow id="P1_Flow_PrazoContratoEsgotado_to_JuncaoArquivamento" sourceRef="P1_Timer_PrazoContratoEsgotado" targetRef="P1_Gw_JuncaoArquivamento" />
+    <bpmn:sequenceFlow id="P1_Flow_JuncaoArquivamento_to_ArquivarSolicitacao" sourceRef="P1_Gw_JuncaoArquivamento" targetRef="P1_Task_ArquivarSolicitacao" />
+    <bpmn:sequenceFlow id="P1_Flow_ArquivarSolicitacao_to_JuncaoResultado" sourceRef="P1_Task_ArquivarSolicitacao" targetRef="P1_Gw_JuncaoResultado" />
+    <bpmn:sequenceFlow id="P1_Flow_ResultadoAnalise_to_EnviarContratoDigital_Aprovado" name="aprovado" sourceRef="P1_Gw_ResultadoAnalise" targetRef="P1_Task_EnviarContratoDigital" />
+    <bpmn:sequenceFlow id="P1_Flow_EnviarContratoDigital_to_EsperaAssinatura" sourceRef="P1_Task_EnviarContratoDigital" targetRef="P1_Gw_EsperaAssinatura" />
+    <bpmn:sequenceFlow id="P1_Flow_EsperaAssinatura_to_ReceberContratoAssinado" sourceRef="P1_Gw_EsperaAssinatura" targetRef="P1_Task_ReceberContratoAssinado" />
+    <bpmn:sequenceFlow id="P1_Flow_EsperaAssinatura_to_PrazoContratoEsgotado" sourceRef="P1_Gw_EsperaAssinatura" targetRef="P1_Timer_PrazoContratoEsgotado" />
+    <bpmn:sequenceFlow id="P1_Flow_ReceberContratoAssinado_to_AtivarRestaurante" sourceRef="P1_Task_ReceberContratoAssinado" targetRef="P1_Task_AtivarRestaurante" />
+    <bpmn:sequenceFlow id="P1_Flow_AtivarRestaurante_to_JuncaoResultado" sourceRef="P1_Task_AtivarRestaurante" targetRef="P1_Gw_JuncaoResultado" />
+    <bpmn:sequenceFlow id="P1_Flow_RegistrarMotivoRecusa_to_JuncaoResultado" sourceRef="P1_Task_RegistrarMotivoRecusa" targetRef="P1_Gw_JuncaoResultado" />
+    <bpmn:sequenceFlow id="P1_Flow_JuncaoResultado_to_ComunicarResultadoRestaurante" sourceRef="P1_Gw_JuncaoResultado" targetRef="P1_Task_ComunicarResultadoRestaurante" />
+    <bpmn:sequenceFlow id="P1_Flow_ComunicarResultadoRestaurante_to_ResultadoComunicado" sourceRef="P1_Task_ComunicarResultadoRestaurante" targetRef="P1_End_ResultadoComunicado" />
+    <bpmn:sequenceFlow id="P1_Flow_48HAnalise_to_AvisarRestauranteSobreAtraso" sourceRef="P1_Boundary_48HAnalise" targetRef="P1_Task_AvisarRestauranteSobreAtraso" />
+    <bpmn:sequenceFlow id="P1_Flow_AvisarRestauranteSobreAtraso_to_AtrasoAvisado" sourceRef="P1_Task_AvisarRestauranteSobreAtraso" targetRef="P1_End_AtrasoAvisado" />
+    <bpmn:sequenceFlow id="P1_Flow_AnalisarSolicitacao_to_ResultadoAnalise" sourceRef="P1_Task_AnalisarSolicitacao" targetRef="P1_Gw_ResultadoAnalise" />
+    <bpmn:sequenceFlow id="P1_Flow_ResultadoAnalise_to_RegistrarMotivoRecusa_Recusado" name="recusado" sourceRef="P1_Gw_ResultadoAnalise" targetRef="P1_Task_RegistrarMotivoRecusa" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_P1">
+    <bpmndi:BPMNPlane id="BPMNPlane_P1" bpmnElement="Collaboration_P1">
+      <bpmndi:BPMNShape id="P1_Pool_Restaurante_di" bpmnElement="P1_Pool_Restaurante" isHorizontal="true">
+        <dc:Bounds x="160" y="40" width="2560" height="860" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Start_DecideVenderPlataforma_di" bpmnElement="P1_Start_DecideVenderPlataforma">
+        <dc:Bounds x="242" y="212" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="210" y="252" width="100" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Task_PreencherSolicitacaoAnexarDocumentos_di" bpmnElement="P1_Task_PreencherSolicitacaoAnexarDocumentos">
+        <dc:Bounds x="340" y="190" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Task_EnviarSolicitacao_di" bpmnElement="P1_Task_EnviarSolicitacao">
+        <dc:Bounds x="490" y="190" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Gw_JuncaoEspera_di" bpmnElement="P1_Gw_JuncaoEspera" isMarkerVisible="true">
+        <dc:Bounds x="645" y="205" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Gw_EsperaMensagens_di" bpmnElement="P1_Gw_EsperaMensagens">
+        <dc:Bounds x="745" y="205" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Task_ReceberAvisoAtrasoAnalise_di" bpmnElement="P1_Task_ReceberAvisoAtrasoAnalise">
+        <dc:Bounds x="790" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Task_ReceberResultadoCredenciamento_di" bpmnElement="P1_Task_ReceberResultadoCredenciamento">
+        <dc:Bounds x="2410" y="190" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Gw_Resultado_di" bpmnElement="P1_Gw_Resultado" isMarkerVisible="true">
+        <dc:Bounds x="2550" y="205" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2530" y="189" width="90" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_End_RestauranteAtivo_di" bpmnElement="P1_End_RestauranteAtivo">
+        <dc:Bounds x="2642" y="212" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2610" y="252" width="100" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_End_SolicitacaoRecusadaArquivada_di" bpmnElement="P1_End_SolicitacaoRecusadaArquivada">
+        <dc:Bounds x="2642" y="302" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2610" y="342" width="100" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Task_ReceberPendenciaCredenciamento_di" bpmnElement="P1_Task_ReceberPendenciaCredenciamento">
+        <dc:Bounds x="1100" y="430" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Sub_CorrigirPendencia_di" bpmnElement="P1_Sub_CorrigirPendencia" isExpanded="true">
+        <dc:Bounds x="1230" y="380" width="450" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Start_CorrigirPendencia_di" bpmnElement="P1_Start_CorrigirPendencia">
+        <dc:Bounds x="1252" y="452" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Task_CorrigirDocumentos_di" bpmnElement="P1_Task_CorrigirDocumentos">
+        <dc:Bounds x="1330" y="430" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Task_ReenviarDocumentos_di" bpmnElement="P1_Task_ReenviarDocumentos">
+        <dc:Bounds x="1490" y="430" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_End_CorrigirPendencia_di" bpmnElement="P1_End_CorrigirPendencia">
+        <dc:Bounds x="1622" y="452" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="P1_Flow_CorrigirPendencia_to_CorrigirDocumentos_di" bpmnElement="P1_Flow_CorrigirPendencia_to_CorrigirDocumentos">
+        <di:waypoint x="1288" y="470" />
+        <di:waypoint x="1330" y="470" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_CorrigirDocumentos_to_ReenviarDocumentos_di" bpmnElement="P1_Flow_CorrigirDocumentos_to_ReenviarDocumentos">
+        <di:waypoint x="1430" y="470" />
+        <di:waypoint x="1490" y="470" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_ReenviarDocumentos_to_CorrigirPendencia_di" bpmnElement="P1_Flow_ReenviarDocumentos_to_CorrigirPendencia">
+        <di:waypoint x="1590" y="470" />
+        <di:waypoint x="1622" y="470" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="P1_End_ArquivadaPorPendencia_di" bpmnElement="P1_End_ArquivadaPorPendencia">
+        <dc:Bounds x="1282" y="572" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1324" y="576" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Task_ReceberContratoDigital_di" bpmnElement="P1_Task_ReceberContratoDigital">
+        <dc:Bounds x="1740" y="650" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Sub_AssinarContrato_di" bpmnElement="P1_Sub_AssinarContrato" isExpanded="true">
+        <dc:Bounds x="1880" y="620" width="450" height="130" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Start_AssinarContrato_di" bpmnElement="P1_Start_AssinarContrato">
+        <dc:Bounds x="1902" y="672" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Task_AssinarContratoDigital_di" bpmnElement="P1_Task_AssinarContratoDigital">
+        <dc:Bounds x="1960" y="650" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Task_EnviarContratoAssinado_di" bpmnElement="P1_Task_EnviarContratoAssinado">
+        <dc:Bounds x="2120" y="650" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_End_AssinarContrato_di" bpmnElement="P1_End_AssinarContrato">
+        <dc:Bounds x="2272" y="672" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="P1_Flow_AssinarContrato_to_AssinarContratoDigital_di" bpmnElement="P1_Flow_AssinarContrato_to_AssinarContratoDigital">
+        <di:waypoint x="1938" y="690" />
+        <di:waypoint x="1960" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_AssinarContratoDigital_to_EnviarContratoAssinado_di" bpmnElement="P1_Flow_AssinarContratoDigital_to_EnviarContratoAssinado">
+        <di:waypoint x="2060" y="690" />
+        <di:waypoint x="2120" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_EnviarContratoAssinado_to_AssinarContrato_di" bpmnElement="P1_Flow_EnviarContratoAssinado_to_AssinarContrato">
+        <di:waypoint x="2220" y="690" />
+        <di:waypoint x="2272" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="P1_End_ArquivadaPorContrato_di" bpmnElement="P1_End_ArquivadaPorContrato">
+        <dc:Bounds x="1932" y="792" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1974" y="796" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Boundary_PrazoContratoEsgotado_di" bpmnElement="P1_Boundary_PrazoContratoEsgotado">
+        <dc:Bounds x="1932" y="732" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1850" y="762" width="92" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Boundary_PrazoPendenciaEsgotado_di" bpmnElement="P1_Boundary_PrazoPendenciaEsgotado">
+        <dc:Bounds x="1282" y="512" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1200" y="542" width="92" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="P1_Flow_DecideVenderPlataforma_to_PreencherSolicitacaoAnexarDocumentos_di" bpmnElement="P1_Flow_DecideVenderPlataforma_to_PreencherSolicitacaoAnexarDocumentos">
+        <di:waypoint x="278" y="230" />
+        <di:waypoint x="340" y="230" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_PreencherSolicitacaoAnexarDocumentos_to_EnviarSolicitacao_di" bpmnElement="P1_Flow_PreencherSolicitacaoAnexarDocumentos_to_EnviarSolicitacao">
+        <di:waypoint x="440" y="230" />
+        <di:waypoint x="490" y="230" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_EnviarSolicitacao_to_JuncaoEspera_di" bpmnElement="P1_Flow_EnviarSolicitacao_to_JuncaoEspera">
+        <di:waypoint x="590" y="230" />
+        <di:waypoint x="645" y="230" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_ReceberAvisoAtrasoAnalise_to_JuncaoEspera_di" bpmnElement="P1_Flow_ReceberAvisoAtrasoAnalise_to_JuncaoEspera">
+        <di:waypoint x="840" y="80" />
+        <di:waypoint x="840" y="60" />
+        <di:waypoint x="670" y="60" />
+        <di:waypoint x="670" y="205" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_CorrigirPendencia_to_JuncaoEspera_di" bpmnElement="P1_Flow_CorrigirPendencia_to_JuncaoEspera">
+        <di:waypoint x="1680" y="470" />
+        <di:waypoint x="1700" y="470" />
+        <di:waypoint x="1700" y="300" />
+        <di:waypoint x="670" y="300" />
+        <di:waypoint x="670" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_AssinarContrato_to_JuncaoEspera_di" bpmnElement="P1_Flow_AssinarContrato_to_JuncaoEspera">
+        <di:waypoint x="2330" y="690" />
+        <di:waypoint x="2360" y="690" />
+        <di:waypoint x="2360" y="400" />
+        <di:waypoint x="1700" y="400" />
+        <di:waypoint x="1700" y="300" />
+        <di:waypoint x="670" y="300" />
+        <di:waypoint x="670" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_JuncaoEspera_to_EsperaMensagens_di" bpmnElement="P1_Flow_JuncaoEspera_to_EsperaMensagens">
+        <di:waypoint x="695" y="230" />
+        <di:waypoint x="745" y="230" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_EsperaMensagens_to_ReceberResultadoCredenciamento_di" bpmnElement="P1_Flow_EsperaMensagens_to_ReceberResultadoCredenciamento">
+        <di:waypoint x="795" y="230" />
+        <di:waypoint x="2410" y="230" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_EsperaMensagens_to_ReceberAvisoAtrasoAnalise_di" bpmnElement="P1_Flow_EsperaMensagens_to_ReceberAvisoAtrasoAnalise">
+        <di:waypoint x="770" y="205" />
+        <di:waypoint x="770" y="120" />
+        <di:waypoint x="790" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_EsperaMensagens_to_ReceberPendenciaCredenciamento_di" bpmnElement="P1_Flow_EsperaMensagens_to_ReceberPendenciaCredenciamento">
+        <di:waypoint x="770" y="255" />
+        <di:waypoint x="770" y="470" />
+        <di:waypoint x="1100" y="470" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_EsperaMensagens_to_ReceberContratoDigital_di" bpmnElement="P1_Flow_EsperaMensagens_to_ReceberContratoDigital">
+        <di:waypoint x="770" y="255" />
+        <di:waypoint x="770" y="690" />
+        <di:waypoint x="1740" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_ReceberResultadoCredenciamento_to_Resultado_di" bpmnElement="P1_Flow_ReceberResultadoCredenciamento_to_Resultado">
+        <di:waypoint x="2510" y="230" />
+        <di:waypoint x="2550" y="230" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_Resultado_to_RestauranteAtivo_Ativo_di" bpmnElement="P1_Flow_Resultado_to_RestauranteAtivo_Ativo">
+        <di:waypoint x="2600" y="230" />
+        <di:waypoint x="2642" y="230" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2608" y="212" width="36" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_Resultado_to_SolicitacaoRecusadaArquivada_RecusadoArquivado_di" bpmnElement="P1_Flow_Resultado_to_SolicitacaoRecusadaArquivada_RecusadoArquivado">
+        <di:waypoint x="2575" y="255" />
+        <di:waypoint x="2575" y="320" />
+        <di:waypoint x="2642" y="320" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2494" y="283" width="72" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_ReceberPendenciaCredenciamento_to_CorrigirPendencia_di" bpmnElement="P1_Flow_ReceberPendenciaCredenciamento_to_CorrigirPendencia">
+        <di:waypoint x="1200" y="470" />
+        <di:waypoint x="1230" y="470" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_PrazoPendenciaEsgotado_to_ArquivadaPorPendencia_di" bpmnElement="P1_Flow_PrazoPendenciaEsgotado_to_ArquivadaPorPendencia">
+        <di:waypoint x="1300" y="548" />
+        <di:waypoint x="1300" y="572" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_ReceberContratoDigital_to_AssinarContrato_di" bpmnElement="P1_Flow_ReceberContratoDigital_to_AssinarContrato">
+        <di:waypoint x="1840" y="690" />
+        <di:waypoint x="1880" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_PrazoContratoEsgotado_to_ArquivadaPorContrato_di" bpmnElement="P1_Flow_PrazoContratoEsgotado_to_ArquivadaPorContrato">
+        <di:waypoint x="1950" y="768" />
+        <di:waypoint x="1950" y="792" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="P1_Pool_Plataforma_di" bpmnElement="P1_Pool_Plataforma" isHorizontal="true">
+        <dc:Bounds x="160" y="980" width="2560" height="850" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Lane_SistemaCadastro_di" bpmnElement="P1_Lane_SistemaCadastro" isHorizontal="true">
+        <dc:Bounds x="190" y="980" width="2530" height="580" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Lane_AnalistaCadastro_di" bpmnElement="P1_Lane_AnalistaCadastro" isHorizontal="true">
+        <dc:Bounds x="190" y="1560" width="2530" height="270" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Start_SolicitacaoRecebida_di" bpmnElement="P1_Start_SolicitacaoRecebida">
+        <dc:Bounds x="262" y="1242" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="246" y="1282" width="68" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Task_RegistrarSolicitacaoGerarProtocolo_di" bpmnElement="P1_Task_RegistrarSolicitacaoGerarProtocolo">
+        <dc:Bounds x="330" y="1220" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Gw_JuncaoConferencia_di" bpmnElement="P1_Gw_JuncaoConferencia" isMarkerVisible="true">
+        <dc:Bounds x="485" y="1235" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Task_ConferirDocumentosDados_di" bpmnElement="P1_Task_ConferirDocumentosDados">
+        <dc:Bounds x="580" y="1220" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Gw_CompletoValido_di" bpmnElement="P1_Gw_CompletoValido" isMarkerVisible="true">
+        <dc:Bounds x="735" y="1235" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="682" y="1290" width="72" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Gw_JuncaoPendencia_di" bpmnElement="P1_Gw_JuncaoPendencia" isMarkerVisible="true">
+        <dc:Bounds x="1025" y="1065" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Task_NotificarPendenciaRestaurante_di" bpmnElement="P1_Task_NotificarPendenciaRestaurante">
+        <dc:Bounds x="1100" y="1050" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Gw_EsperaCorrecao_di" bpmnElement="P1_Gw_EsperaCorrecao">
+        <dc:Bounds x="1255" y="1065" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Task_ReceberDocumentosCorrigidos_di" bpmnElement="P1_Task_ReceberDocumentosCorrigidos">
+        <dc:Bounds x="1490" y="1050" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Timer_PrazoPendenciaEsgotado_di" bpmnElement="P1_Timer_PrazoPendenciaEsgotado">
+        <dc:Bounds x="1262" y="1162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1230" y="1202" width="100" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Gw_JuncaoArquivamento_di" bpmnElement="P1_Gw_JuncaoArquivamento" isMarkerVisible="true">
+        <dc:Bounds x="1425" y="1415" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Task_ArquivarSolicitacao_di" bpmnElement="P1_Task_ArquivarSolicitacao">
+        <dc:Bounds x="1530" y="1400" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Task_EnviarContratoDigital_di" bpmnElement="P1_Task_EnviarContratoDigital">
+        <dc:Bounds x="1740" y="1220" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Gw_EsperaAssinatura_di" bpmnElement="P1_Gw_EsperaAssinatura">
+        <dc:Bounds x="1895" y="1235" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Task_ReceberContratoAssinado_di" bpmnElement="P1_Task_ReceberContratoAssinado">
+        <dc:Bounds x="2120" y="1220" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Timer_PrazoContratoEsgotado_di" bpmnElement="P1_Timer_PrazoContratoEsgotado">
+        <dc:Bounds x="1902" y="1332" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1944" y="1336" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Task_AtivarRestaurante_di" bpmnElement="P1_Task_AtivarRestaurante">
+        <dc:Bounds x="2270" y="1220" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Gw_JuncaoResultado_di" bpmnElement="P1_Gw_JuncaoResultado" isMarkerVisible="true">
+        <dc:Bounds x="2295" y="1415" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Task_ComunicarResultadoRestaurante_di" bpmnElement="P1_Task_ComunicarResultadoRestaurante">
+        <dc:Bounds x="2410" y="1400" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_End_ResultadoComunicado_di" bpmnElement="P1_End_ResultadoComunicado">
+        <dc:Bounds x="2562" y="1422" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2530" y="1462" width="100" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Task_AvisarRestauranteSobreAtraso_di" bpmnElement="P1_Task_AvisarRestauranteSobreAtraso">
+        <dc:Bounds x="790" y="1400" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_End_AtrasoAvisado_di" bpmnElement="P1_End_AtrasoAvisado">
+        <dc:Bounds x="932" y="1422" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="900" y="1462" width="100" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Task_AnalisarSolicitacao_di" bpmnElement="P1_Task_AnalisarSolicitacao">
+        <dc:Bounds x="790" y="1650" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Gw_ResultadoAnalise_di" bpmnElement="P1_Gw_ResultadoAnalise" isMarkerVisible="true">
+        <dc:Bounds x="1025" y="1665" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="940" y="1718" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Task_RegistrarMotivoRecusa_di" bpmnElement="P1_Task_RegistrarMotivoRecusa">
+        <dc:Bounds x="1100" y="1740" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_Boundary_48HAnalise_di" bpmnElement="P1_Boundary_48HAnalise">
+        <dc:Bounds x="822" y="1632" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="845" y="1606" width="70" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="P1_Flow_SolicitacaoRecebida_to_RegistrarSolicitacaoGerarProtocolo_di" bpmnElement="P1_Flow_SolicitacaoRecebida_to_RegistrarSolicitacaoGerarProtocolo">
+        <di:waypoint x="298" y="1260" />
+        <di:waypoint x="330" y="1260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_RegistrarSolicitacaoGerarProtocolo_to_JuncaoConferencia_di" bpmnElement="P1_Flow_RegistrarSolicitacaoGerarProtocolo_to_JuncaoConferencia">
+        <di:waypoint x="430" y="1260" />
+        <di:waypoint x="485" y="1260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_ReceberDocumentosCorrigidos_to_JuncaoConferencia_di" bpmnElement="P1_Flow_ReceberDocumentosCorrigidos_to_JuncaoConferencia">
+        <di:waypoint x="1590" y="1090" />
+        <di:waypoint x="1620" y="1090" />
+        <di:waypoint x="1620" y="1030" />
+        <di:waypoint x="510" y="1030" />
+        <di:waypoint x="510" y="1235" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_JuncaoConferencia_to_ConferirDocumentosDados_di" bpmnElement="P1_Flow_JuncaoConferencia_to_ConferirDocumentosDados">
+        <di:waypoint x="535" y="1260" />
+        <di:waypoint x="580" y="1260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_ConferirDocumentosDados_to_CompletoValido_di" bpmnElement="P1_Flow_ConferirDocumentosDados_to_CompletoValido">
+        <di:waypoint x="680" y="1260" />
+        <di:waypoint x="735" y="1260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_CompletoValido_to_AnalisarSolicitacao_Sim_di" bpmnElement="P1_Flow_CompletoValido_to_AnalisarSolicitacao_Sim">
+        <di:waypoint x="760" y="1285" />
+        <di:waypoint x="760" y="1690" />
+        <di:waypoint x="790" y="1690" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="766" y="1291" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_CompletoValido_to_JuncaoPendencia_Nao_di" bpmnElement="P1_Flow_CompletoValido_to_JuncaoPendencia_Nao">
+        <di:waypoint x="760" y="1235" />
+        <di:waypoint x="760" y="1090" />
+        <di:waypoint x="1025" y="1090" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="766" y="1215" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_ResultadoAnalise_to_JuncaoPendencia_Pendencia_di" bpmnElement="P1_Flow_ResultadoAnalise_to_JuncaoPendencia_Pendencia">
+        <di:waypoint x="1050" y="1665" />
+        <di:waypoint x="1050" y="1115" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1056" y="1645" width="60" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_JuncaoPendencia_to_NotificarPendenciaRestaurante_di" bpmnElement="P1_Flow_JuncaoPendencia_to_NotificarPendenciaRestaurante">
+        <di:waypoint x="1075" y="1090" />
+        <di:waypoint x="1100" y="1090" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_NotificarPendenciaRestaurante_to_EsperaCorrecao_di" bpmnElement="P1_Flow_NotificarPendenciaRestaurante_to_EsperaCorrecao">
+        <di:waypoint x="1200" y="1090" />
+        <di:waypoint x="1255" y="1090" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_EsperaCorrecao_to_ReceberDocumentosCorrigidos_di" bpmnElement="P1_Flow_EsperaCorrecao_to_ReceberDocumentosCorrigidos">
+        <di:waypoint x="1305" y="1090" />
+        <di:waypoint x="1490" y="1090" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_EsperaCorrecao_to_PrazoPendenciaEsgotado_di" bpmnElement="P1_Flow_EsperaCorrecao_to_PrazoPendenciaEsgotado">
+        <di:waypoint x="1280" y="1115" />
+        <di:waypoint x="1280" y="1162" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_PrazoPendenciaEsgotado_to_JuncaoArquivamento_di" bpmnElement="P1_Flow_PrazoPendenciaEsgotado_to_JuncaoArquivamento">
+        <di:waypoint x="1298" y="1180" />
+        <di:waypoint x="1450" y="1180" />
+        <di:waypoint x="1450" y="1415" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_PrazoContratoEsgotado_to_JuncaoArquivamento_di" bpmnElement="P1_Flow_PrazoContratoEsgotado_to_JuncaoArquivamento">
+        <di:waypoint x="1902" y="1350" />
+        <di:waypoint x="1450" y="1350" />
+        <di:waypoint x="1450" y="1415" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_JuncaoArquivamento_to_ArquivarSolicitacao_di" bpmnElement="P1_Flow_JuncaoArquivamento_to_ArquivarSolicitacao">
+        <di:waypoint x="1475" y="1440" />
+        <di:waypoint x="1530" y="1440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_ArquivarSolicitacao_to_JuncaoResultado_di" bpmnElement="P1_Flow_ArquivarSolicitacao_to_JuncaoResultado">
+        <di:waypoint x="1630" y="1440" />
+        <di:waypoint x="2295" y="1440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_ResultadoAnalise_to_EnviarContratoDigital_Aprovado_di" bpmnElement="P1_Flow_ResultadoAnalise_to_EnviarContratoDigital_Aprovado">
+        <di:waypoint x="1075" y="1690" />
+        <di:waypoint x="1790" y="1690" />
+        <di:waypoint x="1790" y="1300" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1083" y="1672" width="54" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_EnviarContratoDigital_to_EsperaAssinatura_di" bpmnElement="P1_Flow_EnviarContratoDigital_to_EsperaAssinatura">
+        <di:waypoint x="1840" y="1260" />
+        <di:waypoint x="1895" y="1260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_EsperaAssinatura_to_ReceberContratoAssinado_di" bpmnElement="P1_Flow_EsperaAssinatura_to_ReceberContratoAssinado">
+        <di:waypoint x="1945" y="1260" />
+        <di:waypoint x="2120" y="1260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_EsperaAssinatura_to_PrazoContratoEsgotado_di" bpmnElement="P1_Flow_EsperaAssinatura_to_PrazoContratoEsgotado">
+        <di:waypoint x="1920" y="1285" />
+        <di:waypoint x="1920" y="1332" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_ReceberContratoAssinado_to_AtivarRestaurante_di" bpmnElement="P1_Flow_ReceberContratoAssinado_to_AtivarRestaurante">
+        <di:waypoint x="2220" y="1260" />
+        <di:waypoint x="2270" y="1260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_AtivarRestaurante_to_JuncaoResultado_di" bpmnElement="P1_Flow_AtivarRestaurante_to_JuncaoResultado">
+        <di:waypoint x="2320" y="1300" />
+        <di:waypoint x="2320" y="1415" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_RegistrarMotivoRecusa_to_JuncaoResultado_di" bpmnElement="P1_Flow_RegistrarMotivoRecusa_to_JuncaoResultado">
+        <di:waypoint x="1200" y="1780" />
+        <di:waypoint x="2320" y="1780" />
+        <di:waypoint x="2320" y="1465" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_JuncaoResultado_to_ComunicarResultadoRestaurante_di" bpmnElement="P1_Flow_JuncaoResultado_to_ComunicarResultadoRestaurante">
+        <di:waypoint x="2345" y="1440" />
+        <di:waypoint x="2410" y="1440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_ComunicarResultadoRestaurante_to_ResultadoComunicado_di" bpmnElement="P1_Flow_ComunicarResultadoRestaurante_to_ResultadoComunicado">
+        <di:waypoint x="2510" y="1440" />
+        <di:waypoint x="2562" y="1440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_48HAnalise_to_AvisarRestauranteSobreAtraso_di" bpmnElement="P1_Flow_48HAnalise_to_AvisarRestauranteSobreAtraso">
+        <di:waypoint x="840" y="1632" />
+        <di:waypoint x="840" y="1480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_AvisarRestauranteSobreAtraso_to_AtrasoAvisado_di" bpmnElement="P1_Flow_AvisarRestauranteSobreAtraso_to_AtrasoAvisado">
+        <di:waypoint x="890" y="1440" />
+        <di:waypoint x="932" y="1440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_AnalisarSolicitacao_to_ResultadoAnalise_di" bpmnElement="P1_Flow_AnalisarSolicitacao_to_ResultadoAnalise">
+        <di:waypoint x="890" y="1690" />
+        <di:waypoint x="1025" y="1690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Flow_ResultadoAnalise_to_RegistrarMotivoRecusa_Recusado_di" bpmnElement="P1_Flow_ResultadoAnalise_to_RegistrarMotivoRecusa_Recusado">
+        <di:waypoint x="1050" y="1715" />
+        <di:waypoint x="1050" y="1780" />
+        <di:waypoint x="1100" y="1780" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1056" y="1721" width="54" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Msg_PedidoCredenciamento_di" bpmnElement="P1_Msg_PedidoCredenciamento">
+        <di:waypoint x="540" y="270" />
+        <di:waypoint x="540" y="940" />
+        <di:waypoint x="280" y="940" />
+        <di:waypoint x="280" y="1242" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="290" y="918" width="140" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Msg_PendenciaCredenciamento_di" bpmnElement="P1_Msg_PendenciaCredenciamento">
+        <di:waypoint x="1150" y="1050" />
+        <di:waypoint x="1150" y="510" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1158" y="918" width="150" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Msg_DocumentosCorrigidos_di" bpmnElement="P1_Msg_DocumentosCorrigidos">
+        <di:waypoint x="1540" y="510" />
+        <di:waypoint x="1540" y="1050" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1548" y="918" width="130" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Msg_AvisoAtrasoAnalise_di" bpmnElement="P1_Msg_AvisoAtrasoAnalise">
+        <di:waypoint x="840" y="1400" />
+        <di:waypoint x="840" y="160" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="848" y="918" width="140" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Msg_ContratoDigital_di" bpmnElement="P1_Msg_ContratoDigital">
+        <di:waypoint x="1790" y="1220" />
+        <di:waypoint x="1790" y="730" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1798" y="918" width="100" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Msg_ContratoAssinado_di" bpmnElement="P1_Msg_ContratoAssinado">
+        <di:waypoint x="2170" y="730" />
+        <di:waypoint x="2170" y="1220" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2178" y="918" width="110" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P1_Msg_ResultadoCredenciamento_di" bpmnElement="P1_Msg_ResultadoCredenciamento">
+        <di:waypoint x="2460" y="1400" />
+        <di:waypoint x="2460" y="270" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2468" y="918" width="160" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
