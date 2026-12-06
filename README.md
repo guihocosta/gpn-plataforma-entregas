@@ -2,7 +2,7 @@
 
 Trabalho em grupo da disciplina **Gerência de Processos de Negócio**, do curso de Bacharelado em Sistemas de Informação do Ifes.
 O tema escolhido é o **7: Plataforma de entregas (pedidos, restaurantes, entregadores e clientes)**.
-A entrega é em **30/11/2026**.
+A entrega é em **07/12/2026**.
 
 ## Integrantes
 
@@ -43,7 +43,7 @@ A entrega é em **30/11/2026**.
 | Luan Oliveira | Colaboração BPMN, matriz de rastreabilidade e repositório |
 | Gabriele Modesto | Modelo de negócio (Canvas, escopo e regras) |
 | Danilo Pimenta | Histórias de usuário e requisitos |
-| Guilherme Costa | Figma, mapa de navegação e slides |
+| Guilherme Costa | Figma e mapa de navegação |
 
 Cada integrante faz a descrição, o BPMN, a validação (traces) e as telas dos próprios processos.
 
