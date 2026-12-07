@@ -73,6 +73,14 @@
       <bpmn:incoming>Flow_091hw3u</bpmn:incoming>
       <bpmn:outgoing>Flow_1v5gtpk</bpmn:outgoing>
     </bpmn:task>
+    <bpmn:boundaryEvent id="Event_1riutx4" name="30 min" attachedToRef="Activity_15g0qi6">
+      <bpmn:outgoing>Flow_12carpl</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerEventDefinition_0elo4de" />
+    </bpmn:boundaryEvent>
+    <bpmn:endEvent id="Event_16bagws" name="Pedido expirado">
+      <bpmn:incoming>Flow_12carpl</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_12carpl" sourceRef="Event_1riutx4" targetRef="Event_16bagws" />
   </bpmn:process>
   <bpmn:process id="Process_0tvwdvd">
     <bpmn:startEvent id="Event_1mhmk10" name="Pedido enviado ao restaurante (P4)">
@@ -383,6 +391,22 @@
           <dc:Bounds x="1366" y="650" width="64" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Event_16bagws_di" bpmnElement="Event_16bagws">
+        <dc:Bounds x="502" y="552" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="481" y="592" width="78" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_12carpl_di" bpmnElement="Flow_12carpl">
+        <di:waypoint x="520" y="508" />
+        <di:waypoint x="520" y="552" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Event_1riutx4_di" bpmnElement="Event_1riutx4">
+        <dc:Bounds x="502" y="472" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="542" y="503" width="33" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>
