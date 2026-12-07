@@ -4,6 +4,8 @@ Trabalho em grupo da disciplina **Gerência de Processos de Negócio**, do curso
 O tema escolhido é o **7: Plataforma de entregas (pedidos, restaurantes, entregadores e clientes)**.
 A entrega é em **07/12/2026**.
 
+Repositório: https://github.com/luanotoni/gpn-plataforma-entregas
+
 ## Integrantes
 
 - Luan Oliveira
@@ -15,12 +17,12 @@ A entrega é em **07/12/2026**.
 
 | Artefato | Onde está |
 |---|---|
-| Relatório (em edição) | [Google Docs](https://docs.google.com/document/d/1aXC5tmnIrDs0h0d7FG10hV_hwDVPUg8ga8NAoBA5cxM/edit) |
 | Relatório final | `relatorio/relatorio.pdf` |
 | Modelos BPMN editáveis (BPMN 2.0 XML) | `processos/bpmn/` |
 | Exportações dos diagramas (PNG/SVG/PDF) | `processos/imagens/` |
-| Slides da apresentação (PDF e editável) | `apresentacao/` |
+| Slides da apresentação (PDF) | `apresentacao/` |
 | Protótipos de interface | [Figma](https://press-dash-03238535.figma.site/) e `prototipos/` |
+| Sistema navegável (P2, P4, P5, P6 e P8) | https://rotarango-demo.vercel.app/ ([código](https://github.com/guihocosta/rotarango-demo)) |
 
 ## Processos
 
@@ -58,6 +60,12 @@ Cada integrante faz a descrição, o BPMN, a validação (traces) e as telas dos
 ```
 relatorio.pdf
 processos/      # .bpmn + imagens
-apresentacao/   # slides PDF + editável
+apresentacao/   # slides em PDF
 README.md       # este arquivo
 ```
+
+## Como acessar
+
+- Relatório: `relatorio/relatorio.pdf`.
+- Diagramas: abrir os `.bpmn` de `processos/bpmn/` no [bpmn.io](https://demo.bpmn.io) ou no Camunda Modeler; as imagens estão em `processos/imagens/`.
+- Protótipo: link do Figma acima, sem login. O sistema navegável também abre direto no navegador.

@@ -4,7 +4,7 @@
     <bpmn:participant id="Participant_0na72ps" name="Cliente" processRef="Process_1lc00cl" />
     <bpmn:participant id="Participant_0xs55cd" name="Plataforma" processRef="Process_1rr8k3z" />
     <bpmn:participant id="Participant_10x9l1a" name="Restaurante" processRef="Process_1uao851" />
-    <bpmn:participant id="Participant_06xu7nu" name="Gateway de Pagamento" processRef="Process_1l0gbb3" />
+    <bpmn:participant id="Participant_06xu7nu" name="Gateway de pagamento" processRef="Process_1l0gbb3" />
     <bpmn:messageFlow id="Flow_0us2p8k" name="Pedido de cancelamento" sourceRef="Participant_0na72ps" targetRef="Event_0yhd1or" />
     <bpmn:messageFlow id="Flow_19ird71" name="Aviso de cancelamento sem estorno" sourceRef="Activity_0taarw2" targetRef="Participant_0na72ps" />
     <bpmn:messageFlow id="Flow_1uwyxxu" name="Aviso de cancelamento com estorno" sourceRef="Activity_0ndu0vs" targetRef="Participant_0na72ps" />

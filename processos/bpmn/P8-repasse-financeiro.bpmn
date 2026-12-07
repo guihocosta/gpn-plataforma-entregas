@@ -31,7 +31,7 @@
         <bpmn:flowNodeRef>Event_0qjgl2b</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="Event_1cmkilz" name="Toda segunda-feira, 06:00">
+    <bpmn:startEvent id="Event_1cmkilz" name="Toda segunda às 06:00">
       <bpmn:outgoing>Flow_0xc86tz</bpmn:outgoing>
       <bpmn:timerEventDefinition id="TimerEventDefinition_1820p9b">
         <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">R/P1W</bpmn:timeDuration>
