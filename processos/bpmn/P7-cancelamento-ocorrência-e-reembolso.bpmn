@@ -4,8 +4,8 @@
     <bpmn:participant id="Participant_06199pw" name="Cliente" processRef="Process_0dne9pd" />
     <bpmn:participant id="Participant_1yle0dg" name="Plataforma" processRef="Process_02fxhuz" />
     <bpmn:participant id="Participant_0tz0020" name="Gateway de Pagamento" processRef="Process_1m3ul26" />
-    <bpmn:messageFlow id="Flow_1pfkurh" sourceRef="Activity_1o9zq5o" targetRef="Event_19t1ft8" />
-    <bpmn:messageFlow id="Flow_0k8vulb" sourceRef="Activity_1qvvry9" targetRef="Event_1n434kl" />
+    <bpmn:messageFlow id="Flow_1pfkurh" name="Solicitação de estorno" sourceRef="Activity_1o9zq5o" targetRef="Event_19t1ft8" />
+    <bpmn:messageFlow id="Flow_0k8vulb" name="Estorno confirmado" sourceRef="Activity_1qvvry9" targetRef="Event_1n434kl" />
     <bpmn:messageFlow id="Flow_0uvx47t" name="Pedido de cancelamento" sourceRef="Participant_06199pw" targetRef="Event_00x0sbn" />
     <bpmn:messageFlow id="Flow_0ry777h" name="Aviso de cancelamento sem estorno" sourceRef="Activity_07i062i" targetRef="Participant_06199pw" />
     <bpmn:messageFlow id="Flow_1h7olxo" name="Aviso de cancelamento com estorno" sourceRef="Activity_1te2z1g" targetRef="Participant_06199pw" />
@@ -33,10 +33,10 @@
       <bpmn:incoming>Flow_1vz4gzy</bpmn:incoming>
       <bpmn:outgoing>Flow_1jslkzu</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:endEvent id="Event_0gjxclo">
+    <bpmn:endEvent id="Event_0gjxclo" name="Pedido cancelado sem estorno">
       <bpmn:incoming>Flow_1jslkzu</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:intermediateCatchEvent id="Event_1n434kl" name="Receber confirmação de estorno">
+    <bpmn:intermediateCatchEvent id="Event_1n434kl" name="Confirmação do estorno recebida">
       <bpmn:incoming>Flow_1319mg7</bpmn:incoming>
       <bpmn:outgoing>Flow_0rz2gt6</bpmn:outgoing>
       <bpmn:messageEventDefinition id="MessageEventDefinition_1w3rz6n" />
@@ -50,11 +50,11 @@
       <bpmn:incoming>Flow_1bwzeot</bpmn:incoming>
       <bpmn:outgoing>Flow_06o7s07</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:startEvent id="Event_00x0sbn" name="Recebe pedido de cancelamento">
+    <bpmn:startEvent id="Event_00x0sbn" name="Pedido de cancelamento recebido">
       <bpmn:outgoing>Flow_1bwzeot</bpmn:outgoing>
       <bpmn:messageEventDefinition id="MessageEventDefinition_0xfgq6g" />
     </bpmn:startEvent>
-    <bpmn:endEvent id="Event_0y4yq29">
+    <bpmn:endEvent id="Event_0y4yq29" name="Pedido cancelado com estorno">
       <bpmn:incoming>Flow_1lcpohs</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:task id="Activity_0b5e784" name="Realizar cancelamento">
@@ -78,7 +78,7 @@
     <bpmn:sequenceFlow id="Flow_1bwzeot" sourceRef="Event_00x0sbn" targetRef="Gateway_0gouscu" />
   </bpmn:process>
   <bpmn:process id="Process_1m3ul26">
-    <bpmn:startEvent id="Event_19t1ft8" name="Recebe pedido de estorno">
+    <bpmn:startEvent id="Event_19t1ft8" name="Solicitação de estorno recebida">
       <bpmn:outgoing>Flow_0bp3kwc</bpmn:outgoing>
       <bpmn:messageEventDefinition id="MessageEventDefinition_11l1h9a" />
     </bpmn:startEvent>
@@ -90,7 +90,7 @@
       <bpmn:incoming>Flow_0bp3kwc</bpmn:incoming>
       <bpmn:outgoing>Flow_17tvcc1</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:endEvent id="Event_0q7zg5i">
+    <bpmn:endEvent id="Event_0q7zg5i" name="Estorno realizado">
       <bpmn:incoming>Flow_1miygwf</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="Flow_0bp3kwc" sourceRef="Event_19t1ft8" targetRef="Activity_0b1laln" />
@@ -117,11 +117,11 @@
           <dc:Bounds x="769" y="473" width="82" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_1f2xsi0_di" bpmnElement="Activity_1o9zq5o">
+      <bpmndi:BPMNShape id="Activity_1o9zq5o_di" bpmnElement="Activity_1o9zq5o">
         <dc:Bounds x="840" y="510" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_0e53bvh_di" bpmnElement="Activity_07i062i">
+      <bpmndi:BPMNShape id="Activity_07i062i_di" bpmnElement="Activity_07i062i">
         <dc:Bounds x="840" y="350" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
@@ -132,20 +132,20 @@
       <bpmndi:BPMNShape id="Event_0gjxclo_di" bpmnElement="Event_0gjxclo">
         <dc:Bounds x="1122" y="372" width="36" height="36" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_07zrwxv_di" bpmnElement="Event_1n434kl">
+      <bpmndi:BPMNShape id="Event_1n434kl_di" bpmnElement="Event_1n434kl">
         <dc:Bounds x="1232" y="532" width="36" height="36" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="1212" y="490" width="76" height="40" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_12u1os7_di" bpmnElement="Activity_1te2z1g">
+      <bpmndi:BPMNShape id="Activity_1te2z1g_di" bpmnElement="Activity_1te2z1g">
         <dc:Bounds x="1320" y="510" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Gateway_0gouscu_di" bpmnElement="Gateway_0gouscu" isMarkerVisible="true">
         <dc:Bounds x="455" y="455" width="50" height="50" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_0kp0wlj_di" bpmnElement="Event_00x0sbn">
+      <bpmndi:BPMNShape id="Event_00x0sbn_di" bpmnElement="Event_00x0sbn">
         <dc:Bounds x="352" y="392" width="36" height="36" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="326" y="435" width="90" height="27" />
@@ -158,7 +158,7 @@
         <dc:Bounds x="990" y="510" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_15n7v2x_di" bpmnElement="Event_0sp026x">
+      <bpmndi:BPMNShape id="Event_0sp026x_di" bpmnElement="Event_0sp026x">
         <dc:Bounds x="232" y="462" width="36" height="36" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="215" y="505" width="71" height="40" />
@@ -225,13 +225,13 @@
         <dc:Bounds x="160" y="760" width="1480" height="250" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_03bpd3q_di" bpmnElement="Event_19t1ft8">
+      <bpmndi:BPMNShape id="Event_19t1ft8_di" bpmnElement="Event_19t1ft8">
         <dc:Bounds x="872" y="882" width="36" height="36" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="845" y="925" width="90" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_10pvhew_di" bpmnElement="Activity_1qvvry9">
+      <bpmndi:BPMNShape id="Activity_1qvvry9_di" bpmnElement="Activity_1qvvry9">
         <dc:Bounds x="1200" y="860" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
